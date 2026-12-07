@@ -204,7 +204,63 @@ select{width:100%;padding:6px 8px;border:0.5px solid var(--line);background:var(
 <body>
 <div class="wrap">
 <h1>내화물 마모 대시보드</h1>
-<div class="tabs" id="tabs"><button data-t="ladle" class="on">래들 (실제 모델)</button><button data-t="kiln">로타리 킬른</button><button data-t="rfcc">RFCC 재생기</button><button data-t="inc">소각로</button><button data-t="inc_melt">용융로형</button><button data-t="inc_grate">화격자형</button><button data-t="rh">가열로</button><button data-t="bf">고로</button><button data-t="sr">2차 개질로</button><button data-t="ab">Claus Thermal Reactor</button><button data-t="cfb">화력 보일러</button><button data-t="ontology">온톨로지 그래프</button><button data-t="hf_milp">가열로 MILP</button><button data-t="maintenance">생산 시퀀스·정비 준비</button></div>
+<div class="tabs" id="tabs"><button data-t="ladle" class="on">래들 (실제 모델)</button><button data-t="kiln">로타리 킬른</button><button data-t="rfcc">RFCC 재생기</button><button data-t="inc">소각로</button><button data-t="inc_melt">용융로형</button><button data-t="inc_grate">화격자형</button><button data-t="rh">가열로</button><button data-t="bf">고로</button><button data-t="sr">2차 개질로</button><button data-t="ab">Claus Thermal Reactor</button><button data-t="cfb">화력 보일러</button><button data-t="ontology">온톨로지 그래프</button><button data-t="hf_milp">가열로 MILP</button><button data-t="maintenance">생산 시퀀스·정비 준비</button><button data-t="fluent_mcp">Fluent MCP · CFD 연동</button></div>
+<div id="p_fluent_mcp" hidden>
+ <div class="sub">Ansys PyFluent-MCP를 이용해 로컬 Fluent 세션을 AI Host와 연결하고, 내화물 열전달 해석 워크플로를 표준화합니다.</div>
+ <section class="sw-panel">
+  <div class="sw-panel-head"><h3>1. 연결 구조와 상태</h3><span>GitHub Pages가 Solver를 직접 실행하지 않음</span></div>
+  <div class="sw-milp-flow"><div><b>Refractory Dashboard</b><small>작업 절차 · 프롬프트 · 결과 검토</small></div><i>→</i><div><b>MCP Host</b><small>VS Code / Cursor · AI Agent</small></div><i>→</i><div><b>PyFluent-MCP</b><small>검증된 MCP 도구 · PyFluent</small></div><i>→</i><div><b>Ansys Fluent</b><small>로컬/원격 Solver · 라이선스</small></div></div>
+  <div id="fluent_local_status" class="status" style="margin-top:10px">브라우저에서 MCP 세션을 확인할 수 없습니다.</div>
+  <p class="note">이 화면은 정적 GitHub Pages입니다. 브라우저는 PC의 MCP STDIO 프로세스나 Fluent Solver를 직접 시작할 수 없습니다. 아래 설정을 로컬 MCP Host에 등록하세요. 연결 성공을 표시하는 실시간 상태창이 아닙니다.</p>
+ </section>
+ <section class="sw-panel">
+  <div class="sw-panel-head"><h3>2. 로컬 설치 및 MCP 설정</h3><span>Python 3.12+ · Fluent 라이선스 필요</span></div>
+  <p class="note">Windows PowerShell에서 별도 가상환경을 만들어 설치하는 방법입니다.</p>
+  <pre id="fluent_install_cmd" class="formula">py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install ansys-fluent-mcp</pre>
+  <button class="sw-primary" data-fluent-copy="fluent_install_cmd">설치 명령 복사</button>
+  <h4>VS Code MCP 설정 예시 (STDIO)</h4>
+  <pre id="fluent_mcp_json" class="formula">{
+  "servers": {
+    "ansys-fluent-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "ansys-fluent-mcp", "ansys-fluent-mcp"]
+    }
+  }
+}</pre>
+  <button class="sw-primary" data-fluent-copy="fluent_mcp_json">MCP 설정 복사</button>
+  <p class="note">가상환경 설치 후에는 command를 해당 가상환경의 ansys-fluent-mcp.exe 절대경로로 지정할 수도 있습니다. HTTP 모드는 <code>ansys-fluent-mcp --transport http --host 127.0.0.1 --port 8000</code>이며 신뢰할 수 있는 로컬 환경에서만 사용하세요.</p>
+  <p class="note">공식 자료: <a href="https://github.com/ansys/pyfluent-mcp" target="_blank" rel="noopener">Ansys PyFluent-MCP GitHub</a> · <a href="https://fluent-mcp.docs.pyansys.com/" target="_blank" rel="noopener">공식 문서</a></p>
+ </section>
+ <section class="sw-panel">
+  <div class="sw-panel-head"><h3>3. 내화물 CFD 파일럿 워크플로</h3><span>읽기 전용 점검부터 시작</span></div>
+  <div class="sw-windows">
+   <div class="sw-window"><b>① Case 점검</b><p>세션, Solver, mesh quality, 경계면, 재료, 에너지 모델 확인</p></div>
+   <div class="sw-window"><b>② 열전달 해석</b><p>벽면 온도, 면적가중 평균, 국부 최대 온도 및 heat flux 추출</p></div>
+   <div class="sw-window"><b>③ 민감도 분석</b><p>유량·입구온도·열경계조건을 하나씩 변경해 기준 Case와 비교</p></div>
+   <div class="sw-window"><b>④ 손상 예측 연계</b><p>열응력·열충격 및 물성·보수 이력을 결합해 ML 모델로 확장</p></div>
+  </div>
+  <div class="hf-warning"><b>물리적 한계:</b> CFD의 온도와 열유속만으로 내화물 침식률·열충격 손상량·잔여수명을 직접 산출할 수 없습니다. 열전도율, 비열, 열팽창계수, 탄성계수, 고온강도, 화학적 침식/마모 데이터와 현장 검증이 필요합니다.</div>
+ </section>
+ <section class="sw-panel">
+  <div class="sw-panel-head"><h3>4. AI 작업 프롬프트</h3><span>복사 후 VS Code/Cursor 대화창에 입력</span></div>
+  <div class="maint-actions"><button class="sw-primary" data-fluent-prompt="inspect">① Case 읽기 전용 점검</button><button class="sw-primary" data-fluent-prompt="thermal">② 벽면 온도·열유속 추출</button><button class="sw-primary" data-fluent-prompt="sensitivity">③ 민감도 분석 설계</button><button class="sw-primary" data-fluent-prompt="report">④ 엔지니어링 보고서</button></div>
+  <p class="note">프롬프트는 실행을 자동 승인하지 않습니다. 대상 파일·zone·단위·실행 범위를 확인하고 Case 변경이나 Solver 계산 전에 승인하세요.</p>
+ </section>
+ <section class="sw-panel">
+  <div class="sw-panel-head"><h3>5. 연구 데이터 품질 체크</h3><span>손상 예측 모델 투입 전 필수</span></div>
+  <div class="hf-constraint-list">
+   <div><b>온도 경계조건 구분</b><small>가스 온도 / 내화물 hot-face / cold-face / 외기 온도를 혼용하지 않음</small></div>
+   <div><b>단위와 좌표 확인</b><small>°C/K, Pa, m/s, W/m² 및 축방향/원주방향 좌표 기록</small></div>
+   <div><b>물성 근거 확보</b><small>온도 의존 열전도율·비열·밀도 및 구조 물성 출처 기록</small></div>
+   <div><b>실측 검증</b><small>열화상·열전대·두께 측정·보수 이력과 CFD 결과 비교</small></div>
+  </div>
+  <p class="note">초기 시나리오 예시: 내화물 두께 200 mm, 고온부 1,200°C, 저온부 300°C. 각 온도가 가스·표면·벽체 내부·외기 중 어느 경계/측정 위치인지 확정한 뒤 입력해야 합니다.</p>
+ </section>
+</div>
 <div id="p_hf_milp" hidden>
  <div class="sub">가열로 4대의 생산능력과 A/B 강종군별 생산시퀀스를 연결해 정비 대상과 착수 시점을 MILP로 계산합니다. 기존 내화물 마모·설비 분석·온톨로지·정비 준비 기능은 별도 메뉴로 유지합니다.</div>
  <section class="sw-panel">
@@ -1103,8 +1159,8 @@ $("onto_info").innerHTML=html;
 $("onto_info").innerHTML="<h3>그래프 읽는 방법</h3><p>화살표 방향은 운전 조건 → 공정 상태 → 손상 메커니즘 → 손상 결과를 나타냅니다. 녹색 점선 화살표는 해당 손상 경로와 연관된 설비 부위를 나타냅니다. 노드를 선택하면 부위 속성과 연결 경로를 확인할 수 있습니다.</p><p><b>주의:</b> 연결은 현재 설비 설명을 구조화한 정성적 지식 관계입니다. 실측으로 검증된 인과관계나 마모량 기여도는 아닙니다.</p>";
 }
 function showTab(k){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));
-$("p_ladle").hidden=k!=="ladle";$("p_eq").hidden=k==="ladle"||k==="ontology"||k==="maintenance"||k==="hf_milp";$("p_ontology").hidden=k!=="ontology";$("p_maintenance").hidden=k!=="maintenance";$("p_hf_milp").hidden=k!=="hf_milp";
-if(k==="hf_milp")return;
+$("p_ladle").hidden=k!=="ladle";$("p_eq").hidden=k==="ladle"||k==="ontology"||k==="maintenance"||k==="hf_milp"||k==="fluent_mcp";$("p_ontology").hidden=k!=="ontology";$("p_maintenance").hidden=k!=="maintenance";$("p_hf_milp").hidden=k!=="hf_milp";$("p_fluent_mcp").hidden=k!=="fluent_mcp";
+if(k==="hf_milp"||k==="fluent_mcp")return;
 if(k==="maintenance"){maintenanceRender();return}
 if(k==="ontology"){ontoRender();return}
 if(k==="ladle"){resize();return}
@@ -1342,5 +1398,6 @@ note:"일반 구성 예시예요. 참고: CFB는 기동·정지 때 열 사이�
 <script src="maintenance-planning.js"></script>
 <script src="milp-maintenance.js"></script>
 <script src="ontology-enhanced.js"></script>
+<script src="fluent-mcp.js"></script>
 </body>
 </html>
