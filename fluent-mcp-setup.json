@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "ansys-fluent-mcp": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "ansys-fluent-mcp",
+        "ansys-fluent-mcp"
+      ]
+    }
+  }
+}
