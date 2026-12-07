@@ -66,3 +66,28 @@ HTTP transport를 시작하는 것만으로 대시보드 브라우저와 연결�
 ## 공식 자료
 - https://github.com/ansys/pyfluent-mcp
 - https://fluent-mcp.docs.pyansys.com/
+
+
+## 8. 열–구조 연성해석 (Fluent → Mechanical)
+
+권장 1차 구현은 순차 단방향 연성(one-way sequential coupling)입니다.
+
+1. Fluent에서 정상 또는 과도 열전달 해석을 수행하고 내화물 고체 영역의 (T(x,t)), 벽면 열유속, 경계조건을 확보합니다.
+2. 온도장을 Mechanical 모델로 전달합니다. 좌표계, 길이 단위, 온도 단위, 시간 스텝, 메시 보간 오차를 확인합니다.
+3. Mechanical에서 층별 내화물, 벽돌 조인트/캐스터블, 앵커, 쉘, 접촉 및 구속조건을 정의합니다.
+4. 온도의존 열물성 (k(T), \, \rho(T), \, C_p(T))와 구조물성 (E(T), \, \nu(T), \, \alpha(T)), 인장/압축강도(T)를 입력합니다.
+5. 총변위·방향별 변위, 변형률, 최대 주인장응력, 압축응력, 접촉압력 및 응력집중을 평가합니다.
+6. 메시 수렴성, 경계조건 민감도, 온도장 매핑 오차를 확인하고 열전대·열화상·쉘 변형·균열/박락 및 보수 이력과 검증합니다.
+
+기본 열탄성식:
+
+```text
+epsilon = epsilon_elastic + epsilon_thermal
+epsilon_thermal = alpha(T) * (T - T_ref) * I
+sigma = C(T) : (epsilon - epsilon_thermal)
+div(sigma) + body_force = 0
+```
+
+**취성 내화물 판정 주의:** von Mises 응력만으로 파손 여부를 결정하지 않습니다. 최대 주인장응력과 온도의존 인장강도, 압축강도, 파괴에너지/균열 모델 및 열충격 특성을 함께 검토합니다. 크리프·화학침식·마모는 별도 물리모델과 검증자료가 필요합니다.
+
+**연동 범위의 경계:** PyFluent-MCP는 Fluent 작업을 지원합니다. Mechanical 열구조해석 실행까지 자동화하려면 Mechanical API/ACT 또는 별도의 적합한 자동화 인터페이스가 필요합니다. 현재 대시보드의 프롬프트는 해석 계획과 데이터 준비를 돕는 것이며 Mechanical Solver 실행이 구현되었다는 뜻은 아닙니다.
