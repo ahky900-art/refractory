@@ -246,12 +246,52 @@ pip install ansys-fluent-mcp</pre>
   <div class="hf-warning"><b>물리적 한계:</b> CFD의 온도와 열유속만으로 내화물 침식률·열충격 손상량·잔여수명을 직접 산출할 수 없습니다. 열전도율, 비열, 열팽창계수, 탄성계수, 고온강도, 화학적 침식/마모 데이터와 현장 검증이 필요합니다.</div>
  </section>
  <section class="sw-panel">
-  <div class="sw-panel-head"><h3>4. AI 작업 프롬프트</h3><span>복사 후 VS Code/Cursor 대화창에 입력</span></div>
+  <div class="sw-panel-head"><h3>4. 내화물 열–구조 연성해석</h3><span>Temperature → Stress → Deformation</span></div>
+  <p class="note">Fluent의 열전달 해석 결과를 Ansys Mechanical로 전달해 내화물 라이닝의 열응력과 변형을 계산하는 순차 연성(One-way sequential coupling) 파일럿입니다. Fluent MCP는 Fluent 측 작업을 지원하며, Mechanical 해석은 Mechanical 환경/API 및 별도 자동화 연결이 필요합니다.</p>
+  <div class="sw-windows">
+   <div class="sw-window"><b>① Thermal field · Fluent</b><p>내화물 hot-face/cold-face, 내부 온도구배, 열유속, 정상·과도 열이력 산출</p></div>
+   <div class="sw-window"><b>② Temperature mapping</b><p>Fluent 온도장을 Mechanical의 내화물 형상·메시로 매핑하고 좌표계·단위·시간을 검증</p></div>
+   <div class="sw-window"><b>③ Structural solve · Mechanical</b><p>온도의존 물성, 팽창계수, 접촉·조인트, 앵커 및 쉘 구속조건을 적용해 열응력·변위 계산</p></div>
+   <div class="sw-window"><b>④ Damage assessment</b><p>최대 주응력·인장강도, 변위, 접촉압력 및 열사이클 이력을 내화물 손상 기준과 비교</p></div>
+  </div>
+  <div class="sw-milp-flow">
+   <div><b>Fluent</b><small>온도 T(x,t), 열유속 q''</small></div><i>→</i>
+   <div><b>Mapping</b><small>좌표·단위·메시·시간 일치</small></div><i>→</i>
+   <div><b>Mechanical</b><small>응력 σ, 변위 u, 변형률 ε</small></div>
+  </div>
+  <h4>해석에서 확인할 핵심 물리량</h4>
+  <div class="hf-constraint-list">
+   <div><b>온도장 T(x,t)</b><small>최대/최소 온도, 두께 방향 ΔT, 가열·냉각 속도, hot-face와 cold-face 온도차</small></div>
+   <div><b>열응력 σ</b><small>최대 주인장응력, 주응력 방향, 압축응력, 필요 시 접촉/앵커 응력 집중</small></div>
+   <div><b>변위 u 및 변형률 ε</b><small>전체 변위, 법선방향 변위, 열팽창량, 조인트 벌어짐·접촉 상태</small></div>
+   <div><b>안전 여유</b><small>온도의존 인장강도·압축강도와 비교한 사용률, 메시 수렴성, 에너지/하중 전달 검증</small></div>
+  </div>
+  <h4>기본 열탄성 관계식</h4>
+  <pre class="formula">ε = ε_el + ε_th
+ε_th = α(T) · (T − T_ref) · I
+σ = C(T) : [ε − ε_th]
+∇ · σ + b = 0
+u = displacement field
+T = mapped temperature field</pre>
+  <p class="note">α(T): 온도의존 열팽창계수, C(T): 온도의존 탄성 구성텐서, T_ref: 무응력 기준온도. 실제 해석에는 온도의존 탄성계수·포아송비·열팽창계수, 비선형성, 크리프 및 접촉 조건을 검토해야 합니다.</p>
+  <div class="hf-warning"><b>내화물에 적합한 파손 판정:</b> 세라믹·내화물은 취성재료인 경우가 많으므로 von Mises 응력 하나만으로 파손을 판정하지 않습니다. 최대 주인장응력과 온도의존 인장강도, 파괴에너지/균열모델, 열충격 특성 등을 함께 검토해야 합니다. 크리프·화학침식·마모는 별도 모델 및 실측 검증이 필요합니다.</div>
+  <h4>해석 전 입력 데이터 체크</h4>
+  <div class="hf-constraint-list">
+   <div><b>기하·구조</b><small>라이닝 두께, 층별 형상, 벽돌/캐스터블 조인트, 앵커, 쉘 및 접촉 정의</small></div>
+   <div><b>열물성</b><small>k(T), ρ(T), Cp(T), 방사율, 대류계수, 접촉 열저항</small></div>
+   <div><b>구조물성</b><small>E(T), ν(T), α(T), 인장·압축강도(T), 크리프 및 파괴 관련 데이터</small></div>
+   <div><b>운전·검증</b><small>기동/정지 시간 이력, 온도 측정, 쉘 변형, 균열·박락·보수 이력</small></div>
+  </div>
+  <p class="note">파일럿 예시 조건: 라이닝 두께 200 mm, 고온부 1,200°C, 저온부 300°C. 이 값이 가스·표면·내화물 내부·외기 중 어느 위치의 온도인지 먼저 정의하고, 단일 온도차만으로 실제 열응력을 추정하지 않습니다.</p>
+  <div class="maint-actions"><button class="sw-primary" data-fluent-prompt="thermo">⑤ 열–구조 연성해석 계획 프롬프트 복사</button></div>
+ </section>
+ <section class="sw-panel">
+  <div class="sw-panel-head"><h3>5. AI 작업 프롬프트</h3><span>복사 후 VS Code/Cursor 대화창에 입력</span></div>
   <div class="maint-actions"><button class="sw-primary" data-fluent-prompt="inspect">① Case 읽기 전용 점검</button><button class="sw-primary" data-fluent-prompt="thermal">② 벽면 온도·열유속 추출</button><button class="sw-primary" data-fluent-prompt="sensitivity">③ 민감도 분석 설계</button><button class="sw-primary" data-fluent-prompt="report">④ 엔지니어링 보고서</button></div>
   <p class="note">프롬프트는 실행을 자동 승인하지 않습니다. 대상 파일·zone·단위·실행 범위를 확인하고 Case 변경이나 Solver 계산 전에 승인하세요.</p>
  </section>
  <section class="sw-panel">
-  <div class="sw-panel-head"><h3>5. 연구 데이터 품질 체크</h3><span>손상 예측 모델 투입 전 필수</span></div>
+  <div class="sw-panel-head"><h3>6. 연구 데이터 품질 체크</h3><span>손상 예측 모델 투입 전 필수</span></div>
   <div class="hf-constraint-list">
    <div><b>온도 경계조건 구분</b><small>가스 온도 / 내화물 hot-face / cold-face / 외기 온도를 혼용하지 않음</small></div>
    <div><b>단위와 좌표 확인</b><small>°C/K, Pa, m/s, W/m² 및 축방향/원주방향 좌표 기록</small></div>
