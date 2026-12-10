@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>군포 소각로 실도면 기반 · 내화물 & ANSYS</title>
+<style>
+:root{--bg:#f5f6f7;--card:#fff;--ink:#17202a;--mut:#5e6872;--line:#dce1e5;--navy:#17354d;--blue:#dceaf3;--amber:#f5e7cc;--red:#f7dddd;--green:#e2f1e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+main{max-width:1120px;margin:auto;padding:22px}.top{background:var(--navy);color:#fff;padding:24px;border-radius:15px}.top small{color:#d4e1e9;letter-spacing:.08em}.top h1{margin:5px 0;font-size:25px}.top p{margin:5px 0;color:#e4edf2}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;margin:13px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 7px}.muted,.note{color:var(--mut);font-size:12px}.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;background:var(--blue);margin-right:5px}.warn{background:var(--amber);padding:10px;border-radius:8px;font-size:13px}.danger{background:var(--red);padding:10px;border-radius:8px;font-size:13px}.ok{background:var(--green);padding:10px;border-radius:8px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.metric{background:#f7f8f9;border:1px solid var(--line);border-radius:9px;padding:11px}.metric b{display:block;font-size:20px}.metric span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;display:table}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f3f5f6}
+.diagram{background:#f8fafb;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto}.diagram svg{width:100%;min-width:620px;height:auto}.layer{stroke:#263746;stroke-width:1}
+.stack{display:grid;grid-template-columns:150fr 125fr 125fr 100fr;gap:3px;margin:10px 0}.stack div{text-align:center;padding:12px 4px;border:1px solid #53616c;border-radius:5px;font-size:12px}
+footer{font-size:12px;color:var(--mut);padding:15px 2px}
+@media(max-width:650px){main{padding:12px}.top h1{font-size:21px}section{padding:13px}table{font-size:12px}}
+</style>
+</head>
+<body><main>
+<header class="top"><small>REFRACTORY LINING · DRAWING-BASED ENGINEERING RECORD</small><h1>군포 소각로 실도면 기반 모델</h1><p>도면 HD-FS-IN-001 / 상세도 HD-FS-BL-005 · 내화물 사양과 ANSYS 준비상태</p></header>
+<nav><a href="index.html">← 내화물 대시보드</a><a href="#drawing">도면 구성</a><a href="#materials">제조사 물성</a><a href="#ansys">ANSYS 준비상태</a><a href="#limits">미확정 항목</a></nav>
+<section id="drawing"><h2>1. 실제 도면 기준 구조</h2><p><span class="pill">원본 2페이지 도면</span><span class="pill">단위 mm</span><span class="pill">축척 1:60 / 상세 1:25</span></p>
+<div class="grid"><div class="metric"><b>18,010 mm</b><span>1페이지 상부 전체 길이 치수 표기</span></div><div class="metric"><b>12,245 mm</b><span>하부 측면도 전체 길이 치수 표기</span></div><div class="metric"><b>5,300 mm</b><span>정면도 하부 폭 치수 표기</span></div><div class="metric"><b>17,100 mm</b><span>측면도 수직 치수 표기(해당 기준선 기준)</span></div></div>
+<p class="note">서로 다른 투영도·기준선의 치수를 단일 외형 박스 치수로 합치지 않았습니다. 18,010 / 12,245 / 5,300 / 17,100 mm는 각 도면 뷰에 표기된 치수이며, 3D 외형의 축 방향 대응은 CAD 재구성 전에 원본 투영 관계를 확인해야 합니다.</p>
+<h3>도면 NOTE 2.1~2.17 내화물 구성</h3>
+<table><thead><tr><th>NOTE</th><th>부위</th><th>도면 재질 및 두께</th><th>합계</th></tr></thead><tbody>
+<tr><td>2.1</td><td>Refuse feeding table</td><td>SC-90 145 + B-2 65 + H.T.B 25 + S.I.B 50</td><td>285</td></tr>
+<tr><td>2.2</td><td>Refuse feed area</td><td>SC-90 327.5 + B-2 125 + KOSALITE-20VS 105</td><td>557.5</td></tr>
+<tr><td>2.3</td><td>Side wall</td><td>SC-90 150 + B-5 125 + B-2 125 + KOSALITE-20VS 100</td><td><b>500</b></td></tr>
+<tr><td>2.4</td><td>Side wall of furnace</td><td>CRT-SC70 72</td><td>72</td></tr>
+<tr><td>2.5</td><td>Side wall of furnace</td><td>CRT-SC30 72</td><td>72</td></tr>
+<tr><td>2.6</td><td>Roof of furnace</td><td>CRESTO-75 102</td><td>102</td></tr>
+<tr><td>2.7</td><td>Front, rear and walls</td><td>CRT-SC70 72</td><td>72</td></tr>
+<tr><td>2.8</td><td>Rear wall</td><td>HX-34HD 150 + B-5 65 + B-2 230 + KOSALITE-20VS 125</td><td>570</td></tr>
+<tr><td>2.9</td><td>Ash fall chute</td><td>HX-34HD 115 + H.T.B 25 + S.I.B 50</td><td>190</td></tr>
+<tr><td>2.10</td><td>Ash hopper</td><td>KOSACAST-SP 140 + S.I.B 50</td><td>190</td></tr>
+<tr><td>2.11</td><td>Burner wall box</td><td>CRESTO-75 200</td><td>200</td></tr>
+<tr><td>2.12</td><td>Inspection hole</td><td>KOSACAST-SP</td><td>두께 미표기</td></tr>
+<tr><td>2.13</td><td>Access doors</td><td>KOSALITE-20VS</td><td>두께 미표기</td></tr>
+<tr><td>2.14</td><td>Lower header front wall</td><td>CRESTO-75 72</td><td>72</td></tr>
+<tr><td>2.15</td><td>Lower header rear wall</td><td>CRESTO-75 72</td><td>72</td></tr>
+<tr><td>2.16</td><td>Header division wall</td><td>CRT-SC70 72</td><td>72</td></tr>
+<tr><td>2.17</td><td>Header boiler roof</td><td>CRT-SC70 72</td><td>72</td></tr>
+</tbody></table>
+<h3>2.3 측벽의 4층 구조</h3><p class="note">아래는 NOTE 2.3에 나열된 재질과 두께를 보여주는 층 구성도입니다. 고온면/외부면 방향은 별도 단면 검증 전까지 확정 표시하지 않습니다.</p>
+<div class="stack"><div style="background:#b6c4ce">SC-90<br>150 mm</div><div style="background:#d8b98e">B-5<br>125 mm</div><div style="background:#ead7b5">B-2<br>125 mm</div><div style="background:#b8d2c6">KOSALITE-20VS<br>100 mm</div></div>
+<div class="diagram"><svg viewBox="0 0 900 260" role="img" aria-label="도면 기준 소각로 개념 투영도와 2.3 측벽 위치"><rect x="45" y="32" width="470" height="178" fill="#edf1f3" stroke="#283b4b" stroke-width="3"/><rect x="75" y="58" width="330" height="125" fill="#fff" stroke="#7c8a94" stroke-width="2"/><path d="M405 58 L475 80 L475 185 L405 183" fill="#dfe8ed" stroke="#283b4b" stroke-width="2"/><path d="M75 183 L405 183" stroke="#283b4b" stroke-width="4"/><path d="M90 178 L390 178" stroke="#bd743b" stroke-width="8"/><path d="M90 166 L390 166" stroke="#d7b68a" stroke-width="6"/><path d="M90 155 L390 155" stroke="#e9d5b2" stroke-width="6"/><path d="M90 144 L390 144" stroke="#a9cabc" stroke-width="6"/><text x="245" y="110" text-anchor="middle" font-size="18" fill="#263746">연소실 / 보일러 연결부</text><text x="90" y="232" font-size="13" fill="#263746">개념 투영도 — 전체 도면의 구조 위치 안내용, 제작 형상 아님</text><path d="M550 70 L810 70 L810 180 L550 180 Z" fill="#fff" stroke="#283b4b" stroke-width="2"/><rect x="575" y="85" width="55" height="80" fill="#b6c4ce" stroke="#283b4b"/><rect x="630" y="85" width="45" height="80" fill="#d8b98e" stroke="#283b4b"/><rect x="675" y="85" width="45" height="80" fill="#ead7b5" stroke="#283b4b"/><rect x="720" y="85" width="55" height="80" fill="#b8d2c6" stroke="#283b4b"/><text x="680" y="205" text-anchor="middle" font-size="14" fill="#263746">2.3 SIDE WALL · 총 500 mm</text></svg></div>
+</section>
+<section id="materials"><h2>2. 제조사 물성표 기반 재료 카드</h2><p class="note">사용자 제공 제조사 표 3종에서 읽은 값. 원본 표의 단위 및 표기 형태를 보존하고, 환산값은 별도로 표시합니다. 표의 일부 밀도·강도 부등호 방향과 밀도 단위는 원본 해상도상 추가 확인이 필요합니다.</p>
+<table><thead><tr><th>도면 재료</th><th>원본 열전도율</th><th>환산 열전도율</th><th>자료 수준</th></tr></thead><tbody>
+<tr><td>SC-90 (CARUX SiC)</td><td>14 kcal/m·h·°C @ 350°C</td><td>16.282 W/m·K</td><td>단일 온도점</td></tr>
+<tr><td>B-5 (Class B insulating fire brick)</td><td>0.23 kcal/m·h·°C @ 350°C</td><td>0.267 W/m·K</td><td>단일 온도점</td></tr>
+<tr><td>B-2 (Class B insulating fire brick)</td><td>0.18 kcal/m·h·°C @ 350°C</td><td>0.209 W/m·K</td><td>단일 온도점</td></tr>
+<tr><td>KOSALITE-20VS</td><td>0.15 @ 250°C; 0.18 @ 550°C; 0.21 @ 800°C</td><td>0.174; 0.209; 0.244 W/m·K</td><td>3개 온도점</td></tr>
+</tbody></table>
+<p><b>환산식</b>: k(W/m·K) = k(kcal/m·h·°C) × 1.163.</p>
+<h3>추가 제조사 표기</h3><ul><li>SC-90: Bulk Density 2.55, Apparent Porosity 16%, CCS 800 kg/cm², RUL 1,600°C, 열팽창률 @ 1,000°C 0.4%.</li><li>B-5: Bulk Density 표기 0.80, CCS 25 kg/cm², 재가열 수축 기준 1,300°C에서 2.0% 미만.</li><li>B-2: Bulk Density 표기 0.70, CCS 25 kg/cm², 재가열 수축 기준 1,000°C에서 2.0% 미만.</li><li>KOSALITE-20VS: 최대 사용온도 1,100°C, 건조 재료 소요량 0.80 ton/m³, 1,000°C × 3h 영구 선변화율 -0.8%.</li></ul>
+<div class="warn"><b>해석 입력 주의:</b> SC-90/B-5/B-2의 k는 350°C 단일점뿐입니다. 1,000°C까지의 온도의존 곡선으로 간주할 수 없습니다. KOSALITE의 3개 점은 해당 구간 내 보간이 가능하지만 800°C 초과 외삽은 제조사 자료가 아닙니다. 실제 계산 전 사용 온도범위에 대한 승인/추가 데이터가 필요합니다.</div>
+</section>
+<section id="ansys"><h2>3. ANSYS Mechanical · 2.3 측벽 준비상태</h2><div class="grid"><div class="metric"><b>4 Bodies</b><span>재료별 분리된 2D 단면</span></div><div class="metric"><b>500 mm</b><span>실제 층 두께 합계</span></div><div class="metric"><b>1,000 mm</b><span>모델 높이 — 도면 미표기, 대표 단면 가정</span></div><div class="metric"><b>408 / 299</b><span>Nodes / Elements</span></div></div>
+<table><thead><tr><th>Body</th><th>두께</th><th>X 범위</th><th>재료 할당 상태</th></tr></thead><tbody><tr><td>SC-90</td><td>150 mm</td><td>0–150 mm</td><td>Structural Steel placeholder 제거 필요</td></tr><tr><td>B-5</td><td>125 mm</td><td>150–275 mm</td><td>Structural Steel placeholder 제거 필요</td></tr><tr><td>B-2</td><td>125 mm</td><td>275–400 mm</td><td>Structural Steel placeholder 제거 필요</td></tr><tr><td>KOSALITE-20VS</td><td>100 mm</td><td>400–500 mm</td><td>Structural Steel placeholder 제거 필요</td></tr></tbody></table>
+<p><span class="pill">Mesh generated</span><span class="pill">Solver not run</span><span class="pill">Material update pending</span></p>
+<p>메시: 299 elements / 408 nodes. Skewness min 0.000000815, max 0.026296, average 0.001849. 초기 메시 품질은 양호한 편이나, 세분화 독립성 검토 전 최종 해석 품질로 승인하지 않습니다.</p>
+<div class="danger"><b>현재 ANSYS 모델로 Solver를 실행하면 안 됩니다.</b> 네 Body 모두 Structural Steel이 할당되어 있습니다. 내화물 물성으로 교체하고 경계조건을 확정하기 전에는 결과가 유효하지 않습니다. 현재 기록상 Solver는 실행되지 않았습니다.</div>
+<h3>현재 설정·미확정 경계조건</h3><table><tbody><tr><th>고온측</th><td>x = 0 mm, 가스 온도 1,000°C 제공. 대류계수 h 또는 복사율·복사환경 미확정. 가스 온도를 벽면 온도로 직접 지정하지 않음.</td></tr><tr><th>저온측</th><td>x = 500 mm. 외기온도, 대류계수 또는 다른 경계조건 미확정.</td></tr><tr><th>상·하단</th><td>1,000 mm가 전체 벽체인지 대표 단면인지 확인 필요. 단열 가정은 대표 중앙부 1D 모델 가정으로만 사용 가능.</td></tr><tr><th>층간 접촉</th><td>완전 열접촉 가정 여부와 접촉 열저항 미확정.</td></tr><tr><th>두께 정의</th><td>각 층은 이미 150/125/125/100 mm의 기하학적 폭을 가짐. Shell thickness를 중복 입력하지 말 것.</td></tr></tbody></table>
+</section>
+<section id="limits"><h2>4. 모델 범위와 추가 확보 사항</h2><ul><li>도면 원본: REFRACTORY LINING ASSEMBLY, HD-FS-IN-001, 1999-08-03, 1:60.</li><li>상세도: DETAIL REFRACTORY LINING & ANCHOR WELDING, HD-FS-BL-005, 1999-08-06, 1:25.</li><li>상세도에는 2.6 roof, 2.7 wall의 앵커 ITEM 1/2 및 SUS310/SUS304 표기가 있으나, 전체 3D 앵커 배열·용접 형상을 완전히 복원할 치수는 충분하지 않습니다.</li><li>2.12/2.13은 NOTE에 재료명만 있고 두께가 없습니다.</li><li>도면의 일부 치수는 각 투영도/상세도에 나뉘어 있으므로, 확인되지 않은 3D 깊이·철피 두께·보강재·앵커 피치를 임의 생성하지 않습니다.</li></ul>
+<h3>Solver 실행 승인 전 체크리스트</h3><ol><li>SC-90, B-5, B-2의 고온 열전도율 추가 확보 또는 350°C 상수값을 예비모델에 한정 적용할지 승인.</li><li>KOSALITE-20VS의 800°C 초과 물성 확보 또는 외삽 금지 범위 설정.</li><li>고온측 대류계수·복사 조건 및 저온측 외기온도·대류계수 확정.</li><li>상·하단 경계조건, 층간 접촉 열저항, 실제 벽체 높이 확인.</li><li>Structural Steel 기본 할당을 제거하고 각 Body에 재료별 Engineering Data 할당.</li><li>메시 독립성 검토 후 Solver 실행.</li></ol>
+</section>
+<footer>Engineering record · Source-derived drawing values and manufacturer data are separated from modeling assumptions. This page is a documentation and pre-processing record, not a completed ANSYS solution or certified design.</footer>
+</main></body></html>
