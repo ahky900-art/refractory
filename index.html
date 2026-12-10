@@ -204,7 +204,8 @@ select{width:100%;padding:6px 8px;border:0.5px solid var(--line);background:var(
 <body>
 <div class="wrap">
 <h1>내화물 마모 대시보드</h1>
-<div class="tabs" id="tabs"><button data-t="ladle" class="on">래들</button><a href="incinerator-geoje.html" style="padding:7px 14px;border:0.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:14px;text-decoration:none">소각로</a><button data-t="hf_milp">MILP</button></div>
+<div class="tabs" id="tabs"><button data-t="ladle" class="on">래들</button><button data-t="incinerator">소각로</button><button data-t="hf_milp">MILP</button></div>
+<div id="p_incinerator" hidden><iframe title="거제 자원순환시설 소각로 분석" src="incinerator-geoje.html" style="display:block;width:100%;height:calc(100vh - 130px);min-height:1100px;border:0;border-radius:12px;background:var(--bg)"></iframe></div>
 <div id="p_fluent_mcp" hidden>
  <div class="sub">Ansys PyFluent-MCP를 이용해 로컬 Fluent 세션을 AI Host와 연결하고, 내화물 열전달 해석 워크플로를 표준화합니다.</div>
  <section class="sw-panel">
@@ -1199,12 +1200,10 @@ $("onto_info").innerHTML=html;
 $("onto_info").innerHTML="<h3>그래프 읽는 방법</h3><p>화살표 방향은 운전 조건 → 공정 상태 → 손상 메커니즘 → 손상 결과를 나타냅니다. 녹색 점선 화살표는 해당 손상 경로와 연관된 설비 부위를 나타냅니다. 노드를 선택하면 부위 속성과 연결 경로를 확인할 수 있습니다.</p><p><b>주의:</b> 연결은 현재 설비 설명을 구조화한 정성적 지식 관계입니다. 실측으로 검증된 인과관계나 마모량 기여도는 아닙니다.</p>";
 }
 function showTab(k){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===k));
-$("p_ladle").hidden=k!=="ladle";$("p_eq").hidden=k==="ladle"||k==="ontology"||k==="maintenance"||k==="hf_milp"||k==="fluent_mcp";$("p_ontology").hidden=k!=="ontology";$("p_maintenance").hidden=k!=="maintenance";$("p_hf_milp").hidden=k!=="hf_milp";$("p_fluent_mcp").hidden=k!=="fluent_mcp";
-if(k==="hf_milp"||k==="fluent_mcp")return;
-if(k==="maintenance"){maintenanceRender();return}
-if(k==="ontology"){ontoRender();return}
-if(k==="ladle"){resize();return}
-qInit(k)}
+$("p_ladle").hidden=k!=="ladle";$("p_incinerator").hidden=k!=="incinerator";$("p_hf_milp").hidden=k!=="hf_milp";
+$("p_eq").hidden=true;$("p_ontology").hidden=true;$("p_maintenance").hidden=true;$("p_fluent_mcp").hidden=true;
+if(k==="hf_milp"||k==="incinerator")return;
+if(k==="ladle"){resize();return}}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 $("onto_equipment").onchange=ontoRender;$("onto_relation").onchange=ontoRender;
 $("m").oninput=x=>{qM=+x.target.value;$("o_m").textContent=qM;qRender()};
