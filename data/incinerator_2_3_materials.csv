@@ -1,0 +1,7 @@
+material,manufacturer_family,source_temperature_C,k_original_kcal_m_h_C,k_W_m_K,source_status,ansys_use_note
+SC-90,CARUX SiC,350,14,16.282,single_point,Do not present as measured k(T); constant-k trial only with approval
+B-5,Class B insulating fire brick,350,0.23,0.26749,single_point,Do not present as measured k(T); constant-k trial only with approval
+B-2,Class B insulating fire brick,350,0.18,0.20934,single_point,Do not present as measured k(T); constant-k trial only with approval
+KOSALITE-20VS,Regular insulating castable,250,0.15,0.17445,manufacturer_point,Measured point from supplied table
+KOSALITE-20VS,Regular insulating castable,550,0.18,0.20934,manufacturer_point,Measured point from supplied table
+KOSALITE-20VS,Regular insulating castable,800,0.21,0.24423,manufacturer_point,No manufacturer data above 800 C
