@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>거제 자원순환시설 소각로 | Input–Output & ANSYS</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#172331;--mut:#607080;--line:#d9e0e6;--navy:#18384f;--blue:#e6f0f7;--amber:#fff1d7;--green:#e6f4eb;--red:#fce8e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Malgun Gothic",sans-serif}main{max-width:1180px;margin:auto;padding:22px}.hero{background:var(--navy);color:white;border-radius:16px;padding:24px}.hero small{color:#cbdce8;letter-spacing:.08em}.hero h1{margin:5px 0;font-size:25px}.hero p{margin:4px 0;color:#e3edf3}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nav a{color:var(--ink);text-decoration:none;background:white;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px}.nav a.active{background:var(--navy);color:white}
+section{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;margin:13px 0}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:12px 0 6px}.muted,.note{color:var(--mut);font-size:12px}.warn{background:var(--amber);padding:10px;border-radius:8px;font-size:13px}.ok{background:var(--green);padding:10px;border-radius:8px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.metric{background:#f7f9fb;border:1px solid var(--line);border-radius:10px;padding:12px}.metric b{display:block;font-size:23px}.metric span{font-size:12px;color:var(--mut)}.drawing{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}.drawing figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fbfcfd}.drawing figcaption{font-size:12px;color:var(--mut);padding:6px}.drawing svg{width:100%;height:auto}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}.field input{width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;font:inherit}.field small{font-size:11px;color:var(--mut)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top}th{background:#f2f5f7}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.step{border:1px solid var(--line);border-radius:10px;padding:12px}.step strong{display:block;margin-bottom:4px}.tag{display:inline-block;background:var(--blue);border-radius:99px;padding:2px 8px;font-size:11px;margin:2px}.formula{background:#f7f9fb;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto;font-family:ui-monospace,monospace;font-size:13px}.footer{font-size:12px;color:var(--mut);padding:12px}
+@media(max-width:760px){main{padding:12px}.drawing{grid-template-columns:1fr}.hero h1{font-size:21px}}
+</style></head><body><main>
+<header class="hero"><small>GEOJE RESOURCE CIRCULATION FACILITY · AS-BUILT 2011.12</small><h1>거제 자원순환시설 소각로 내화물 분석</h1><p>첨부 AS-BUILT 도면 기반 형상 · Input 대비 Output · 부위별 보수 원단위 · ANSYS 단계별 해석</p></header>
+<nav class="nav"><a href="index.html">대시보드</a><a href="index.html">래들</a><a href="index.html">MILP</a><a class="active" href="incinerator-geoje.html">거제 소각로</a></nav>
+<section><h2>0. 분석 기준 및 데이터 출처</h2><div class="grid">
+<div class="metric"><b>거제시</b><span>자원순환시설 설치사업</span></div><div class="metric"><b>2011.12</b><span>내화물 설비 AS-BUILT 도면</span></div><div class="metric"><b>17 pages</b><span>전체 도면 / 단면·상세·벽돌·앵커</span></div><div class="metric"><b>1호기</b><span>도면 표기 확인 대상</span></div></div>
+<p class="note">도면 페이지 1 표지, 2~4 주요 설비 배치·단면 및 내화물 라이닝, 5~11 벽체/패널·앵커 상세, 12~17 벽돌 규격·형상 상세를 참조합니다. 아래 도식은 페이지 3~4의 구성을 이해하기 위한 재구성 개념도이며 제작용 CAD나 축척 도면이 아닙니다.</p></section>
+<section><h2>1. 거제 도면 기반 설비 구성</h2><div class="drawing">
+<figure><svg viewBox="0 0 760 400" role="img" aria-label="거제 소각로 종단면 재구성 개념도"><rect x="25" y="45" width="710" height="300" fill="#fff" stroke="#354b5d" stroke-width="3"/><path d="M45 105 L170 105 L205 150 L565 150 L690 255 L690 315 L570 315 L445 250 L250 250 L170 205 L45 205Z" fill="#e4e8eb" stroke="#485b6b" stroke-width="2"/><path d="M45 105 L170 105 L205 150 L565 150 L690 255 L690 315 L570 315 L445 250 L250 250 L170 205 L45 205Z" fill="none" stroke="#9b6b3e" stroke-width="8" stroke-dasharray="9 5"/><rect x="260" y="70" width="240" height="80" fill="#f1eee8" stroke="#485b6b" stroke-width="2"/><path d="M275 80V140 M295 80V140 M315 80V140 M335 80V140 M355 80V140 M375 80V140 M395 80V140 M415 80V140 M435 80V140 M455 80V140 M475 80V140" stroke="#a5a9ac" stroke-width="3"/><path d="M70 155H150" stroke="#d56a3b" stroke-width="6"/><path d="M610 180L680 245" stroke="#d56a3b" stroke-width="5"/><path d="M570 315V355H690V315" fill="#e7e9eb" stroke="#485b6b" stroke-width="2"/><g fill="#263b4c" font-size="15"><text x="55" y="85">투입·급진부</text><text x="290" y="60">연소실 / 후연소부</text><text x="520" y="135">경사 라이닝부</text><text x="575" y="290">배출·하부부</text><text x="45" y="375">종단면 구성 재구성 · 도면 p.3 참조</text></g></svg><figcaption>도면 p.3의 종단면·라이닝 배치 및 A/BRICK 상세 위치를 재구성한 개념도</figcaption></figure>
+<figure><svg viewBox="0 0 520 400" role="img" aria-label="거제 소각로 정면 단면 재구성 개념도"><rect x="100" y="35" width="300" height="320" fill="#f4f5f6" stroke="#354b5d" stroke-width="3"/><rect x="130" y="55" width="240" height="250" fill="#fff" stroke="#9b6b3e" stroke-width="13"/><rect x="150" y="75" width="200" height="210" fill="#f4eee5" stroke="#7b6651" stroke-width="2"/><path d="M150 285L205 335H295L350 285" fill="#e8e8e8" stroke="#485b6b" stroke-width="3"/><path d="M170 100H330 M170 130H330 M170 160H330 M170 190H330 M170 220H330" stroke="#b5a28d" stroke-width="2" stroke-dasharray="5 4"/><circle cx="250" cy="180" r="18" fill="none" stroke="#526b7d" stroke-width="3"/><g fill="#263b4c" font-size="14"><text x="165" y="25">전면 단면</text><text x="160" y="375">도면 p.4 참조</text><text x="185" y="260">고온부 라이닝</text><text x="205" y="345">하부 호퍼</text></g></svg><figcaption>도면 p.4의 SECTION A-A 및 정면 단면을 참고한 구성도</figcaption></figure></div>
+<h3>도면에서 확인되는 내화물·단열재 표기</h3><div><span class="tag">High Alumina Brick H-1 / H-3</span><span class="tag">Silicon Carbide Brick CRK-205</span><span class="tag">Insulating Brick B-1</span><span class="tag">Fire Castable HASC-160</span><span class="tag">Fire Castable HACT-160</span><span class="tag">Fire Castable SCX-30KL</span><span class="tag">Silica Board</span></div>
+<p class="warn">주의: 재질명과 배치는 도면 Legend를 옮긴 것입니다. 도면 이미지에서 각 부위별 층 두께와 모든 경계 치수를 정확히 판독하지 못한 항목은 확정값으로 입력하지 않습니다. ANSYS 전 모델링 전에 원본 CAD 또는 고해상도 치수 확인이 필요합니다.</p></section>
+<section><h2>2. Input 대비 Output 분석</h2><p class="muted">아래는 초기 검토용 계산기입니다. 실측 운전자료가 아닌 사용자가 입력한 조건으로 열수지와 1차원 열저항을 계산합니다. ANSYS Solver 결과가 아닙니다.</p>
+<div class="fields">
+<div class="field"><label>폐기물 처리량 (t/day)</label><input id="tpd" type="number" min="1" value="100" step="1"><small>Input · 처리량</small></div>
+<div class="field"><label>저위발열량 LHV (MJ/kg)</label><input id="lhv" type="number" min="0.1" value="8" step="0.1"><small>Input · 연료 품질</small></div>
+<div class="field"><label>수분 함량 (%)</label><input id="moist" type="number" min="0" max="80" value="35" step="1"><small>Input · 수분</small></div>
+<div class="field"><label>연소실 가스 온도 (°C)</label><input id="tg" type="number" value="1000" step="10"><small>Input · 열경계 조건</small></div>
+<div class="field"><label>외기 온도 (°C)</label><input id="ta" type="number" value="25" step="1"><small>Input · 외벽 환경</small></div>
+<div class="field"><label>고온면 열전달계수 (W/m²K)</label><input id="hi" type="number" value="35" min="1" step="1"><small>초기 가정 · 복사 효과 등가화 전 검토값</small></div>
+<div class="field"><label>외벽 열전달계수 (W/m²K)</label><input id="ho" type="number" value="10" min="1" step="1"><small>초기 가정</small></div>
+<div class="field"><label>고알루미나층 두께 (mm)</label><input id="d1" type="number" value="100" min="1"><small>임시 입력 · 도면 실측 확인 필요</small></div>
+<div class="field"><label>고알루미나 열전도율 (W/mK)</label><input id="k1" type="number" value="2.0" min="0.1" step="0.1"><small>임시 입력 · 제조사 성적서 대체 금지</small></div>
+<div class="field"><label>단열층 두께 (mm)</label><input id="d2" type="number" value="100" min="1"><small>임시 입력 · 도면 실측 확인 필요</small></div>
+<div class="field"><label>단열층 열전도율 (W/mK)</label><input id="k2" type="number" value="0.25" min="0.01" step="0.01"><small>임시 입력 · 제조사 성적서 대체 금지</small></div>
+<div class="field"><label>열손실 유효 면적 (m²)</label><input id="area" type="number" value="100" min="1"><small>초기 가정 · 실제 노출면적 산출 필요</small></div>
+</div><p><button id="calc" style="background:#18384f;color:white;border:0;border-radius:8px;padding:10px 16px;font:inherit;cursor:pointer">Input → Output 계산</button></p>
+<div class="grid"><div class="metric"><b id="qfuel">—</b><span>연료 투입 열량 (MW)</span></div><div class="metric"><b id="qevap">—</b><span>수분 증발 잠열 부하 (MW, 단순 추정)</span></div><div class="metric"><b id="qnet">—</b><span>잠열 차감 후 열량 (MW, 단순 추정)</span></div><div class="metric"><b id="flux">—</b><span>라이닝 열유속 (kW/m², 1D 저항망)</span></div><div class="metric"><b id="tcold">—</b><span>외벽측 라이닝 표면온도 (°C, 추정)</span></div><div class="metric"><b id="loss">—</b><span>라이닝 열손실 (MW, 추정)</span></div></div>
+<div class="formula">Q̇fuel = (처리량 × 1,000 × LHV) / 86,400<br>Q̇evap ≈ (처리량 × 1,000 / 86,400) × 수분율 × 2.6<br>Rtotal = 1/hi + d1/k1 + d2/k2 + 1/ho<br>q'' = (Tgas − Tamb) / Rtotal<br>Q̇loss = q'' × A / 1,000,000</div>
+<p class="note">수분 증발 부하는 물 1 kg당 2.6 MJ의 단순 잠열·가열 근사값을 사용합니다. 실제 연소 열수지에는 폐기물 조성, 회분, 공기비, 배가스량·온도, CO/미연분, 보일러 회수열 등이 추가되어야 합니다. 고온면 복사·대류를 등가 hi로 단순화했으므로 본 계산은 민감도 검토용입니다.</p></section>
+<section><h2>3. 보수 원단위 KPI (첨부 보고서 방식)</h2><p>첨부 보고서의 기준식 Y=A/Q 및 표시지표 I=10,000×A/Q를 적용합니다.</p><div class="grid"><div class="metric"><b>142,356.5 t</b><span>거제 누적 처리량 Q · 보고서 표 1</span></div><div class="metric"><b>≥118.300 m²</b><span>보수공고 면적 합 A · 하한값</span></div><div class="metric"><b>≥8.310</b><span>I = ㎡ / 폐기물 1만 t · 보고서 값</span></div></div>
+<div class="formula">Y = A / Q (m²/t) &nbsp;&nbsp; | &nbsp;&nbsp; I = 10,000 × A / Q (m²/10,000 t)<br>U = Q / A (t/m²)</div>
+<p class="warn">거제 면적 A는 첨부 보고서에서 ≥118.300 m²로 표기된 하한값입니다. 따라서 I도 ≥8.310이며, 확정 실측치로 취급하지 않습니다. 이 KPI는 보수면적 대비 처리량이며, 열손상·열유속과 동일한 지표가 아닙니다.</p></section>
+<section><h2>4. 분석 Workflow 및 단계별 Gate</h2><div class="steps">
+<div class="step"><strong>STEP 1 · 도면 데이터 정비</strong>p.2~4 배치·단면, p.5~11 패널·앵커, p.12~17 벽돌 형상·규격 분류. 주요 부위별 좌표·치수·라이닝 층 구성표 작성.<br><span class="tag">산출물: Geometry register</span></div>
+<div class="step"><strong>STEP 2 · Input 데이터 수집</strong>처리량, 폐기물 LHV·수분·회분, 1·2차 공기량/온도, 버너 조건, 연소실 온도, 배가스 온도·유량, 운전시간 확보.<br><span class="tag">산출물: Operating dataset</span></div>
+<div class="step"><strong>STEP 3 · Output / KPI 산출</strong>열투입·열회수·배가스 손실, 고온면/외벽온도, 열유속, 부위별 보수면적/누적 처리량을 계산. Input 대비 Output 상관·민감도 분석.<br><span class="tag">산출물: I/O matrix</span></div>
+<div class="step"><strong>STEP 4 · ANSYS 형상·재료 모델</strong>도면 기반 2D 단면 또는 3D 대표부위 구성. H-1/H-3, CRK-205, B-1, HASC-160, HACT-160, SCX-30KL, silica board의 물성표를 제조사 자료로 채움.<br><span class="tag">산출물: Mechanical model</span></div>
+<div class="step"><strong>STEP 5 · Steady-State Thermal</strong>가스측 복사·대류, 외벽 자연대류, 층간 열접촉을 설정. 온도장, 열유속, 계면온도, 철피 온도 검토. 에너지 잔차·메시 독립성 확인.<br><span class="tag">산출물: Thermal field</span></div>
+<div class="step"><strong>STEP 6 · Thermal Stress</strong>열해석 온도장을 구조해석에 전달. 열팽창, 구속, 앵커/철피 접촉을 반영해 열응력·변형·응력 집중부를 확인.<br><span class="tag">산출물: Stress / deformation</span></div>
+<div class="step"><strong>STEP 7 · Input 변화 시나리오</strong>처리량·수분·LHV·연소온도·공기비를 한 번에 하나씩 변화시키고 baseline 대비 ΔT, Δq, Δσ, KPI 변화를 비교.<br><span class="tag">산출물: Sensitivity report</span></div>
+<div class="step"><strong>STEP 8 · 현장 보수이력 검증</strong>실제 부위별 보수공고·면적·재질·운전기간과 해석상 고온/고응력 영역을 비교. 같은 부위·같은 유형·유사 CAPA로 비교.<br><span class="tag">산출물: Validation</span></div>
+</div></section>
+<section><h2>5. ANSYS Workbench 실행 절차</h2><ol>
+<li>Workbench에서 <b>Steady-State Thermal</b> 시스템을 생성합니다. 1차 검증은 도면 p.4의 연소실 대표 단면으로 시작하고, 이후 p.3 종단면의 경사부·하부 전이부를 추가합니다.</li>
+<li>SpaceClaim/DesignModeler에서 철피와 내화물 층을 별도 Body로 구성합니다. 치수 불명 구간은 임의로 확정하지 말고 Parameter로 둡니다.</li>
+<li>각 Body에 실제 제조사 물성치를 입력합니다. 최소한 밀도, 열전도율 k(T), 비열, 열팽창계수, 탄성계수, 포아송비가 필요하며 열해석에는 k(T), 비열, 밀도가 핵심입니다.</li>
+<li>고온면에는 가스 온도와 대류계수, 필요 시 방사율·복사 조건을 적용합니다. 외벽에는 외기 25°C 등 실제 환경조건을 적용합니다. 가스 온도와 내화물 표면온도는 같은 값으로 취급하지 않습니다.</li>
+<li>층간 Bonded/Thermal Contact, 앵커 및 철피 구속조건을 검토합니다. 초기에는 완전 접촉으로 단순화한 기준 모델과 접촉저항 민감도 모델을 분리합니다.</li>
+<li>Mesh를 생성하고 국부 열구배가 큰 고온면·모서리·층 경계에 세분화합니다. 최소 3수준 메시로 결과 변화율을 확인합니다.</li>
+<li>Solver를 실행한 뒤 고온면/계면/외벽 온도, 열유속, 철피 최대온도를 추출합니다. 이후 Transient 또는 Static Structural로 확장합니다.</li>
+</ol>
+<div class="warn"><b>실행 상태:</b> 현재 연결된 대화 도구에는 사용자의 로컬 Ansys Workbench/Mechanical 세션을 호출하는 Ansys MCP 실행 도구가 노출되어 있지 않습니다. 따라서 지금 실제 Solver를 실행했다고 표시하지 않습니다. 위 절차는 실행 준비 단계이며, 실제 해석 결과는 Workbench Solver 완료 후에만 기록해야 합니다.</div></section>
+<section><h2>6. ANSYS 모델 입력 전 확정 필요 항목</h2><table><thead><tr><th>구분</th><th>필요 데이터</th><th>현재 상태</th></tr></thead><tbody>
+<tr><td>형상</td><td>주요 벽체·천장·아치·경사부 치수, 층 두께, 앵커 위치</td><td>PDF 도면 보유, 일부 치수는 CAD/고해상도 확인 필요</td></tr>
+<tr><td>재료</td><td>H-1/H-3, CRK-205, B-1, HASC-160, HACT-160, SCX-30KL, silica board의 k(T), Cp(T), ρ, 열팽창·강도</td><td>재질명은 확인, 물성 성적서 미제공</td></tr>
+<tr><td>운전</td><td>폐기물 투입량·LHV·수분·회분, 공기량, 버너, 가스온도·유량, 운전/정지 이력</td><td>실측 입력자료 필요</td></tr>
+<tr><td>검증</td><td>열화상, 철피온도, 부위별 보수면적·시점·재질, 누적 처리량</td><td>첨부 보고서 KPI 일부 존재</td></tr>
+</tbody></table></section>
+<div class="footer">Source: 사용자 제공 「거제시 자원순환시설 설치사업 AS-BUILT(내화물 설비), 2011.12」 17p 및 「소각로 부위별 보수 원단위 편차 및 내화물 재질·설비유형·설비스펙 영향 분석」 6p. 이 페이지의 열수지·열저항 계산은 초기 스크리닝용이며 설계 승인·안전성 판단을 대체하지 않습니다.</div>
+</main><script>
+function n(id){return Number(document.getElementById(id).value)}
+function run(){const t=n("tpd"),l=n("lhv"),m=n("moist")/100,Tg=n("tg"),Ta=n("ta"),hi=n("hi"),ho=n("ho"),d1=n("d1")/1000,k1=n("k1"),d2=n("d2")/1000,k2=n("k2"),A=n("area");
+const qf=t*1000*l/86400,qe=t*1000/86400*m*2.6,qn=qf-qe;
+const R=1/hi+d1/k1+d2/k2+1/ho,flux=(Tg-Ta)/R,loss=flux*A/1e6,tcold=Ta+flux/ho;
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):"입력 확인";
+document.getElementById("qfuel").textContent=fmt(qf)+" MW";document.getElementById("qevap").textContent=fmt(qe)+" MW";document.getElementById("qnet").textContent=fmt(qn)+" MW";document.getElementById("flux").textContent=fmt(flux/1000)+" kW/m²";document.getElementById("tcold").textContent=fmt(tcold)+" °C";document.getElementById("loss").textContent=fmt(loss)+" MW";}
+document.getElementById("calc").addEventListener("click",run);document.querySelectorAll("input").forEach(x=>x.addEventListener("change",run));run();
+</script></body></html>
