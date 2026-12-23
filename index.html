@@ -171,7 +171,7 @@ txt(557,353,'코크 연소','#acfff3',15)+txt(561,558,'연소기 · V103','#95ef
 line(3,'M900 172V403')+txt(908,444,'다단 감압')+
 tags.map(([x,y,u,v,n,t],i)=>'<g class="spot" role="button" tabindex="0" aria-label="'+n+'"><path d="M'+x+' '+y+'L'+(i===12?u+86:u<x?u+145:u)+' '+(v+24)+'" stroke="#ffbb92" stroke-width="1.4" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#da4f25" stroke="#ffda99" stroke-width="2.5"/><rect x="'+u+'" y="'+v+'" width="145" height="51" rx="8" fill="#183648" stroke="#48687a"/><text x="'+(u+8)+'" y="'+(v+20)+'">'+(i+1)+' '+n+'</text><text x="'+(u+9)+'" y="'+(v+41)+'" fill="#ffc59a" font-size="14">'+t+'</text></g>').join('');
 const spots=[...svg.querySelectorAll('.spot')],info3=main3.querySelector('aside');let current3=2,pinned=-1;
-function preview3(i){select(i);spots.forEach((v,k)=>v.classList.toggle('lit',k===i));if(rows){extra(i);return}info3.innerHTML=aside.innerHTML;info3.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>jump(parts[i][8+j]))}
+function preview3(i){select(i);spots.forEach((v,k)=>v.classList.toggle('lit',k===i));if(rows){extra(i);if(document.getElementById('wearCompare'))wearTip(i);return}info3.innerHTML=aside.innerHTML;info3.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>jump(parts[i][8+j]))}
 spots.forEach((el,i)=>{el.onmouseenter=()=>{if(pinned<0)preview3(i)};el.onclick=()=>{pinned=pinned===i?-1:i;preview3(current3=i)};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}});
 const buttons3=main3.querySelector('.controls');
 ['전체 흐름','재생촉매','사용촉매','원료·분해 증기','공기·증기·가스'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.style.borderBottom='3px solid '+(inks[i-1]||'#244a64');b.onclick=()=>{pinned=-1;[...buttons3.children].forEach(e=>e.classList.toggle('chosen',e===b));svg.querySelectorAll('.stream').forEach(el=>el.classList.toggle('mute',i>0&&!el.classList.contains('s'+(i-1))));preview3(current3=[2,0,5,1,6][i])};buttons3.append(b)});
@@ -222,6 +222,38 @@ cmp.innerHTML=`<div class=row><h2>FCC와 MSCC　어디서 얼마나 오래 접�
 <small>공정 원리 비교용 · 해당 설비의 실측 시간·원료 조성은 미확인. MSCC는 전통적인 긴 반응 라이저를 대체하며 도면의 이송용 라이저·콘은 남습니다.　출처　Honeywell UOP, FCC Related Processes / UPV 공개 리뷰, Fig. 14 MSCC</small>`;
 const compareBtn=document.createElement('button');compareBtn.textContent='FCC ↔ MSCC 비교 ↓';compareBtn.onclick=()=>cmp.scrollIntoView({block:'start'});main3.querySelector('.row').append(compareBtn);
 preview3(current3);
+
+const changes=[
+['라이저 하부에서 혼합 후 상승','짧은 접촉부에 분사 집중','횡방향 제트가 벽을 직접 때리면 국부 침식 증가','분무 관통거리와 벽 충돌 감소','분사각 · 충돌 흔적'],
+['긴 상승관 끝에서 방향 전환','기존 장관 노출은 줄고 분리부로 이동','짧은 출구에서 급선회·입자 충돌 집중','기존 장관이 사라진 만큼 해당 벽의 마모 노출 감소','분기 외측 잔존 두께'],
+['라이저 출구에서 유입','접촉 직후 분리 계통으로 유입','유입 속도나 동반 촉매량 증가','선행 분리로 유입 고형분 감소','입구 유속 · 고체 부하'],
+['동체가 열과 비산 입자에 노출','접촉 시간이 짧아도 동체는 연속 가열','제트 편향 또는 기동·정지 증가','벽 충돌과 온도 변동 감소','철피 온도 편차'],
+['증기로 잔류 유분 탈거','동일한 탈거 기능 유지','증기 제트 속도·촉매 통과량 증가','분사 균일화로 국부 충돌 감소','증기량 · 노즐 차압'],
+['사용촉매를 재생부로 이송','짧은 반응시간과 고체 이송량은 별개','촉매 순환량 또는 굴곡부 충돌각 증가','관 단면당 고체 유량 감소','순환량 ÷ 유로 면적'],
+['코크 연소 공기 분배','코크 연소량에 맞춰 공기량 조절','같은 개구에서 공기량 증가로 슬롯 침식','공기량 감소와 균일 분배로 제트 약화','개구 유속 · 분배 차압'],
+['코크 연소열과 열사이클','코크 수율과 처리량이 열부하 결정','연소 편중으로 국부 과열·박리','과열과 온도 변동 완화','최고 온도 · 온도차'],
+['재생기 형식별 이송 경로 상이','반응 라이저 변경과 별개인 재생부','같은 콘에서 가스·촉매 속도 증가','고체 유속과 외측 충돌 감소','콘 목부 유속'],
+['열팽창에 따른 반복 변위','연결 구조와 온도 이력이 좌우','변위 진폭·반복 횟수 증가로 직물 피로','차등 팽창과 구속 감소','상대 변위 · 기동 횟수'],
+['상부 고온 가스와 미분에 노출','재생기 상부 후연소 여부가 중요','상부 CO 후연소 집중으로 돔 과열','후연소 억제로 온도 편차 완화','희박상과 밀집상 온도차'],
+['사이클론 통과 가스를 집합','배가스량과 잔류 미분이 좌우','미분 동반량과 접속부 속도 증가','분리 효율 개선으로 입자 충돌 감소','배가스량 · 분진 농도'],
+['동일 감압부가 있는 경우만 비교','V401 연결·대응 설비 미확인','단별 차압 편중과 미분 증가 시 홈 마모','차압 분산과 미분 저감 시 완화','연결도 · 단별 차압']
+];
+const compare=document.createElement('section');compare.id='wearCompare';main3.after(compare);
+compare.innerHTML=`<style>
+#wearCompare{margin:12px 2%;padding:16px;background:white;border-radius:12px}#wearCompare h2{font-size:19px;margin:0}#wearCompare .paths{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}#wearCompare .paths div{padding:12px;background:#edf4f8;border-radius:8px}#wearCompare b{display:block}#wearCompare .up{color:#a33b19;background:#fff2eb}#wearCompare .down{color:#006953;background:#e7f7f1}#wearCompare .matrix{overflow:auto}#wearCompare table{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}#wearCompare td,#wearCompare th{padding:9px;text-align:left;border-bottom:1px solid #d7e3ea}#wearCompare th{background:#17374d;color:white}#wearCompare tr.now td{box-shadow:inset 0 2px #158575,inset 0 -2px #158575}#wearCompare button{font-weight:bold}#plant3 .deltaNote{border-left:3px solid #328f97;padding:7px 10px;background:#edf5fa;font-size:13px;margin:5px 0}#plant3 .deltaNote span{display:block;color:#a13c18}#plant3 .deltaNote em{display:block;font-style:normal;color:#006957}@media(max-width:800px){#wearCompare .paths{grid-template-columns:1fr}}
+</style><div class=row><h2>일반 FCC → MSCC　손상 위치가 어떻게 달라질까?</h2><button>↑ 3D로 돌아가기</button></div>
+<div class=paths><div class=up><b>① 국부 침식 증가 가능</b>짧은 접촉부 → 제트가 벽에 닿으면 충돌 집중</div><div class=down><b>② 기존 장관의 노출 감소</b>긴 반응관 생략 → 해당 벽 면적 감소<br>남은 분기부의 마모율은 별도 확인</div><div><b>③–⑬ 운전조건·구조에 따라 변동</b>접촉시간 단축 ≠ 하루 촉매 통과량 감소<br>재생기 라이저는 별도 설비</div></div>
+<p>같은 처리량·원료·시공 품질을 기준으로 본 조건별 예상입니다. 대응 부품이 있을 때만 비교하세요. ↑와 ↓는 각각 손상이 커지거나 줄어드는 조건입니다.</p>
+<div class=matrix><table><thead><tr><th>부위 → 3D</th><th>일반 FCC</th><th>MSCC에서 달라지는 점</th><th>↑ 악화 조건</th><th>↓ 완화 조건</th><th>비교 지표</th></tr></thead><tbody></tbody></table></div>
+<small>실제 비교에는 동일 위치의 두께 손실(mm/1,000 h), 탈락 면적, 정비 이력과 조업 로그가 필요합니다. 형식별 현장 실측치가 없는 정성 비교입니다.</small>`;
+compare.querySelector('button').onclick=()=>main3.scrollIntoView();
+const wearRows=changes.map(([a,b,c,d,e],i)=>{const tr=document.createElement('tr');tr.innerHTML='<td><button>'+(i+1)+' '+tags[i][4]+'</button></td><td>'+a+'</td><td>'+b+'</td><td class="up">↑ '+c+'</td><td class="down">↓ '+d+'</td><td>'+e+'</td>';tr.querySelector('button').onclick=()=>{pinned=-1;preview3(i);main3.scrollIntoView()};compare.querySelector('tbody').append(tr);return tr});
+const wearBtn=document.createElement('button');wearBtn.textContent='13개 손상 비교 ↓';wearBtn.onclick=()=>compare.scrollIntoView();main3.querySelector('.row').append(wearBtn);
+const why=document.createElement('div');why.className='paths';why.innerHTML='<div><b>원료　잔사유가 많으면?</b>원유 성상·증류 조건 → 잔사유 물량 변화 → 고부가 유분 전환 수요<br>잔사유 FCC도 가능 · MSCC는 선택지</div><div><b>선택 목적　원하는 유분 보존</b>짧은 접촉 → 빠른 분리 → 2차 과분해 억제 목표<br>잔사유 전환율·제품 수율·투자비 함께 비교</div><div><b>코크　두 공정 모두 생성</b>촉매에 침적 → 공기로 연소 → 촉매 재생 + 반응열 공급<br>과다 시 송풍·열제거 한계 확인</div>';
+compare.querySelector('.matrix').after(why);
+compare.insertAdjacentHTML('beforeend','<small>　근거 · Honeywell UOP, FCC Related Processes / FCC Energy Optimization / Energies 15, 2061 (2022). 부위별 증감 조건은 공정 원리에서 추론했습니다.</small>');
+function wearTip(i){const [a,b,c,d,e]=changes[i];wearRows.forEach((tr,j)=>tr.classList.toggle('now',j===i));info3.querySelector('.rec').insertAdjacentHTML('beforebegin','<div class="deltaNote"><b>FCC → MSCC · 조건별 예상</b>'+b+'<span>↑ '+c+'</span><em>↓ '+d+'</em></div>')}
+preview3(2);
 
 const overviewButton=document.querySelector('#modes button:nth-child(2)');
 overviewButton.onclick=()=>{setMode(1);main3.scrollIntoView({block:'start'})};
