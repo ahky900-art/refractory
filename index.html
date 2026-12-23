@@ -120,6 +120,65 @@ pins.forEach((p,i)=>[p,names[i]].forEach(el=>{el.onmouseenter=()=>select(i);el.o
 const fs=box.querySelectorAll('#filters button');
 fs.forEach((f,i)=>f.onclick=()=>{fs.forEach(b=>b.classList.toggle('active',b===f));box.querySelectorAll('.route').forEach((p,j)=>p.classList.toggle('faint',i>0&&!p.classList.contains('r'+(i-1))));select(saved=[2,0,5,2,6][i])});fs[0].click();
 box.querySelector('#toSheet').onclick=()=>jump();
+const main3=document.createElement('section'),fold=document.createElement('details');
+box.before(main3,fold);fold.innerHTML='<summary>RESCO 형식 참고도 · 일반 공정 비교용</summary>';fold.append(box);fold.id='refFold';main3.id='plant3';
+main3.innerHTML=`<style>
+#refFold{background:white;border:1px solid #d5e2e9;margin:12px 2%;padding:12px;border-radius:10px}
+#plant3{margin:14px 2%}#plant3 .board{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(268px,1fr);gap:12px;margin-top:10px}#plant3 .plot{overflow:auto;border-radius:14px;background:#0c2334;align-self:start}
+#plant3 .scene{position:relative;min-width:800px;aspect-ratio:1040/608;background:radial-gradient(ellipse at 44% 48%,#21445a,#091e30)}
+#plant3 canvas,#plant3 svg{position:absolute;inset:0;width:100%;height:100%}
+#plant3 svg{font:600 15px "Malgun Gothic",sans-serif;fill:#f4fbff}
+#plant3 .spot{cursor:pointer;outline:none}#plant3 .spot:is(:hover,:focus,.lit) rect{fill:#7e371c;stroke:#ffc769}
+#plant3 .spot:is(:hover,:focus,.lit) circle{fill:#ff602f;stroke:white;stroke-width:3}
+#plant3 .spot:is(:hover,:focus,.lit) path{stroke:#ffdc89;stroke-width:2}
+#plant3 .mute{opacity:.07}#plant3 .controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#plant3 button.chosen{background:#163e55;color:white}
+#plant3 aside{background:white;border-radius:14px;padding:16px}#plant3 aside h2{font-size:19px;margin:5px 0 10px}#plant3 aside p{padding:8px 0;border-top:1px solid #e0eaee}
+#plant3 aside b{display:block;color:#007566;font-size:12px}#plant3 .risk b{color:#ba4118}#plant3 .go{background:#096e66;color:white;margin:4px 2px}#plant3 .sub{font-size:12px;color:#526f80;margin:7px 0}
+@media(max-width:960px){#plant3 .board{grid-template-columns:1fr}}
+</style>
+<div class=row><h1>설비별 흐름과 내화물 취약 부위</h1><button id=readSheets>3D 회전 · 2D 도면 ↓</button></div>
+<div class=board><div><div class=plot><div class=scene><canvas width=2080 height=1216></canvas><svg viewBox="0 0 1040 608"></svg></div></div><div class=controls></div>
+<p class=sub>주황색 원은 예상 취약 위치입니다. 번호를 선택하면 손상 원인과 관련 도면이 열립니다. 화살표는 기능상 흐름이며 배관 경로와 접촉 위치는 개념 표시입니다.</p></div><aside></aside></div>`;
+const oldMode=mode,oldCut=cut;mode=1;cut=true;shape();const solids=faces;mode=oldMode;cut=oldCut;shape();
+const ctx3=main3.querySelector('canvas').getContext('2d');ctx3.scale(2,2);
+const project3=([x,y,z],g)=>{let dx=x-([0,-1.43,0,0,1.39][g]),u=z*.98+dx*.19;return [[0,252,558,558,906][g]+139*(dx*.98-z*.19),290-139*(y*.97-u*.24),u*.97+y*.24]};
+solids.map(([g,v,n])=>{let p=v.map(t=>project3(t,g)),light=.59+.41*Math.abs(-.38*n[0]+.8*n[1]+.46*n[2]);return [p.reduce((s,v)=>s+v[2],0)/p.length,p,light,g]}).sort((a,b)=>a[0]-b[0]).forEach(([,p,l,g])=>{ctx3.fillStyle=ctx3.strokeStyle='rgb('+C[g].slice(1).match(/../g).map(t=>Math.round(parseInt(t,16)*l)).join(',')+')';ctx3.lineWidth=.6;ctx3.beginPath();p.forEach(([x,y])=>ctx3.lineTo(x,y));ctx3.closePath();ctx3.fill();ctx3.stroke()});
+const tags=[
+ [235,299,14,278,'접촉·전이부','교차선 편마모'],
+ [251,201,14,196,'상부 분기','곡관 외측 침식'],
+ [221,181,14,97,'사이클론 입구','덕트 종단 박리'],
+ [200,345,14,353,'동체·맨웨이','열균열·박락'],
+ [237,414,14,428,'증기분배기','암 끝 침식'],
+ [395,504,317,535,'사용촉매관','경사부 편마모'],
+ [566,438,675,426,'공기 분배기','슬롯 침식'],
+ [505,376,675,358,'연소기 경판','열박리'],
+ [579,238,675,225,'라이저 콘','목부 침식'],
+ [618,285,675,292,'팽창 보상부','직물·이음 손상'],
+ [621,166,675,157,'재생기 돔','앵커 열화'],
+ [552,118,675,90,'플리넘 접속부','미분 침식'],
+ [922,316,834,476,'그리드 하류','홈 마모']
+];
+const svg=main3.querySelector('svg'),inks=['#ffbd57','#e0a1ff','#52e8d8','#8dccff'];
+const line=(i,d)=>'<path class="stream s'+i+'" d="'+d+'" stroke="'+inks[i]+'" fill="none" stroke-width="4.5" marker-end="url(#arr3'+i+')"/>';
+const txt=(x,y,t,c='#eefaff',f=15)=>'<text x="'+x+'" y="'+y+'" font-size="'+f+'" text-anchor="middle" fill="'+c+'" stroke="#102838" stroke-width="4" paint-order="stroke">'+t+'</text>';
+svg.innerHTML='<defs>'+inks.map((c,i)=>'<marker id="arr3'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+c+'"/></marker>').join('')+'</defs>'+
+txt(251,31,'반응기  ·  V101','#cee8ff',20)+txt(558,31,'재생기  ·  V102','#ffce90',20)+txt(908,31,'감압부  ·  V401','#decaff',19)+txt(908,56,'연결 순서 미확인','#bbcad6',13)+
+'<path stroke="#628092" stroke-dasharray="4 6" d="M824 15V575"/>'+
+line(0,'M494 208H411L279 291')+txt(393,195,'고온 재생촉매',inks[0])+line(1,'M252 468V504H558V456')+txt(490,490,'사용촉매',inks[1])+
+line(2,'M428 315H272')+txt(380,304,'원료유',inks[2])+line(2,'M270 268V221')+line(2,'M289 186V77H384')+txt(349,64,'분해 증기',inks[2])+
+line(3,'M422 415H278')+txt(370,402,'탈거 증기',inks[3])+line(3,'M456 454H532')+txt(474,440,'공기',inks[3])+line(3,'M551 400V313')+line(3,'M550 279V166')+line(3,'M531 102V64H460')+txt(487,52,'배가스',inks[3])+
+txt(557,353,'코크 연소','#acfff3',15)+txt(561,558,'연소기 · V103','#95efe1',18)+txt(246,388,'탈거')+txt(556,192,'재생촉매 분리')+
+line(3,'M900 172V403')+txt(908,444,'다단 감압')+
+tags.map(([x,y,u,v,n,t],i)=>'<g class="spot" role="button" tabindex="0" aria-label="'+n+'"><path d="M'+x+' '+y+'L'+(i===12?u+86:u<x?u+145:u)+' '+(v+24)+'" stroke="#ffbb92" stroke-width="1.4" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#da4f25" stroke="#ffda99" stroke-width="2.5"/><rect x="'+u+'" y="'+v+'" width="145" height="51" rx="8" fill="#183648" stroke="#48687a"/><text x="'+(u+8)+'" y="'+(v+20)+'">'+(i+1)+' '+n+'</text><text x="'+(u+9)+'" y="'+(v+41)+'" fill="#ffc59a" font-size="14">'+t+'</text></g>').join('');
+const spots=[...svg.querySelectorAll('.spot')],info3=main3.querySelector('aside');let current3=2;
+function preview3(i){select(i);spots.forEach((v,k)=>v.classList.toggle('lit',k===i));info3.innerHTML=aside.innerHTML;info3.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>jump(parts[i][8+j]))}
+spots.forEach((el,i)=>{el.onmouseenter=()=>preview3(i);el.onmouseleave=()=>preview3(current3);el.onclick=()=>preview3(current3=i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}});
+const buttons3=main3.querySelector('.controls');
+['전체 흐름','재생촉매','사용촉매','원료·분해 증기','공기·증기·가스'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.style.borderBottom='3px solid '+(inks[i-1]||'#244a64');b.onclick=()=>{[...buttons3.children].forEach(e=>e.classList.toggle('chosen',e===b));svg.querySelectorAll('.stream').forEach(el=>el.classList.toggle('mute',i>0&&!el.classList.contains('s'+(i-1))));preview3(current3=[2,0,5,1,6][i])};buttons3.append(b)});
+buttons3.firstChild.click();main3.querySelector('#readSheets').onclick=()=>jump();
+const overviewButton=document.querySelector('#modes button:nth-child(2)');
+overviewButton.onclick=()=>{setMode(1);main3.scrollIntoView({block:'start'})};
+
 const back=document.createElement('button');back.textContent='↑ 공정·손상 지도';back.onclick=()=>{window.scrollTo(0,0)};nav1.prepend(back);
 const intro=document.querySelector('details p');if(intro)intro.innerHTML='<b>반응·탈거</b>　MSCC는 원료와 재생촉매가 짧게 접촉합니다. 분해 증기는 분리 계통으로 이동하고, 촉매에 남은 탄화수소는 하부에서 증기로 탈거합니다.';
 }
