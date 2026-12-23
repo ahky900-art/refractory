@@ -59,7 +59,7 @@ document.open();document.write(html);document.close()
  async function valid(bytes){
   return Array.from(new Uint8Array(await crypt.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')===expected
  }
-function processAtlas(){
+function processAtlas(rows){
 const parts=[
 [606,235,'원료 접촉·전이부','재생촉매와 원료의 짧은 접촉','콘·이송관 내마모층이 교차부 철판을 보호','촉매 충돌 → 교차선의 편마모·패널 들뜸','유효 단면 변화 → 접촉 편차','관통부 안장 모양 절단선과 단차',20,1],
 [680,163,'상부 분기·이송','혼합 유체를 출구로 분기','헥스메탈이 곡면의 내마모재를 셀마다 고정','방향 전환 → 곡관 바깥쪽 침식·셀 노출','출구별 저항 편차 → 편류','곡관 외측과 패널 끝단',19,1],
@@ -109,7 +109,7 @@ ${parts.map(([x,y,n],i)=>'<g class="pin" tabindex="0" role="button" aria-label="
 const nav1=document.querySelector('nav');nav1.before(box);
 const pins=[...box.querySelectorAll('.pin')],names=[...box.querySelectorAll('#names button')],aside=box.querySelector('aside');
 let saved=2;
-function jump(j){if(j!==undefined)go(j);nav1.scrollIntoView({block:'start'})}
+function jump(j){sheet.classList.remove('hidden');const regionsBtn=[...document.querySelectorAll('button')].find(el=>el.textContent==='영역');if(regionsBtn)regionsBtn.classList.add('on');if(j!==undefined)go(j);nav1.scrollIntoView({block:'start'})}
 function select(i){
  const [x,y,n,a,b,c,d,e,...ids]=parts[i];
  pins.forEach((p,k)=>{p.classList.toggle('selected',i===k);names[k].classList.toggle('active',k===i)});
@@ -170,12 +170,59 @@ line(3,'M422 415H278')+txt(370,402,'탈거 증기',inks[3])+line(3,'M456 454H532
 txt(557,353,'코크 연소','#acfff3',15)+txt(561,558,'연소기 · V103','#95efe1',18)+txt(246,388,'탈거')+txt(556,192,'재생촉매 분리')+
 line(3,'M900 172V403')+txt(908,444,'다단 감압')+
 tags.map(([x,y,u,v,n,t],i)=>'<g class="spot" role="button" tabindex="0" aria-label="'+n+'"><path d="M'+x+' '+y+'L'+(i===12?u+86:u<x?u+145:u)+' '+(v+24)+'" stroke="#ffbb92" stroke-width="1.4" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="8" fill="#da4f25" stroke="#ffda99" stroke-width="2.5"/><rect x="'+u+'" y="'+v+'" width="145" height="51" rx="8" fill="#183648" stroke="#48687a"/><text x="'+(u+8)+'" y="'+(v+20)+'">'+(i+1)+' '+n+'</text><text x="'+(u+9)+'" y="'+(v+41)+'" fill="#ffc59a" font-size="14">'+t+'</text></g>').join('');
-const spots=[...svg.querySelectorAll('.spot')],info3=main3.querySelector('aside');let current3=2;
-function preview3(i){select(i);spots.forEach((v,k)=>v.classList.toggle('lit',k===i));info3.innerHTML=aside.innerHTML;info3.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>jump(parts[i][8+j]))}
-spots.forEach((el,i)=>{el.onmouseenter=()=>preview3(i);el.onmouseleave=()=>preview3(current3);el.onclick=()=>preview3(current3=i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}});
+const spots=[...svg.querySelectorAll('.spot')],info3=main3.querySelector('aside');let current3=2,pinned=-1;
+function preview3(i){select(i);spots.forEach((v,k)=>v.classList.toggle('lit',k===i));if(rows){extra(i);return}info3.innerHTML=aside.innerHTML;info3.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>jump(parts[i][8+j]))}
+spots.forEach((el,i)=>{el.onmouseenter=()=>{if(pinned<0)preview3(i)};el.onclick=()=>{pinned=pinned===i?-1:i;preview3(current3=i)};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}}});
 const buttons3=main3.querySelector('.controls');
-['전체 흐름','재생촉매','사용촉매','원료·분해 증기','공기·증기·가스'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.style.borderBottom='3px solid '+(inks[i-1]||'#244a64');b.onclick=()=>{[...buttons3.children].forEach(e=>e.classList.toggle('chosen',e===b));svg.querySelectorAll('.stream').forEach(el=>el.classList.toggle('mute',i>0&&!el.classList.contains('s'+(i-1))));preview3(current3=[2,0,5,1,6][i])};buttons3.append(b)});
+['전체 흐름','재생촉매','사용촉매','원료·분해 증기','공기·증기·가스'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.style.borderBottom='3px solid '+(inks[i-1]||'#244a64');b.onclick=()=>{pinned=-1;[...buttons3.children].forEach(e=>e.classList.toggle('chosen',e===b));svg.querySelectorAll('.stream').forEach(el=>el.classList.toggle('mute',i>0&&!el.classList.contains('s'+(i-1))));preview3(current3=[2,0,5,1,6][i])};buttons3.append(b)});
 buttons3.firstChild.click();main3.querySelector('#readSheets').onclick=()=>jump();
+const specStyle=document.createElement('style');specStyle.textContent=`
+#plant3 .board{grid-template-columns:minmax(0,2.5fr) minmax(360px,1fr)}
+#plant3 aside{padding:13px;align-self:start}
+#plant3 .sx{display:grid;grid-template-columns:69px 1fr;font-size:13px;line-height:1.5;padding:5px 0;border-top:1px solid #e3eaf0}
+#plant3 .sx b{font-size:12px}#plant3 .rec{background:#fff4df;color:#683d14;border-radius:8px;padding:10px;margin:7px 0;font-size:13px}
+#plant3 .rec b{color:#904800}#plant3 .refbtn{font-weight:700;color:#026357;border:1px solid #70b5aa}
+#plant3 .spot{pointer-events:all}#plant3 .spot text{pointer-events:none}
+#plant3 .specGuide{padding:10px 13px;background:white;border-radius:8px;font-size:13px}
+#cmp{background:white;margin:12px 2%;padding:17px;border-radius:12px}#cmp h2{font-size:19px;margin:0}#cmp .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#cmp article{border-radius:8px;padding:10px;background:#f2f6fa}#cmp article+article{background:#e7f6f2}#cmp h3{margin:2px 10px;font-size:17px}#cmp h3 span{float:right;font-size:14px;color:#23596a}#cmp svg{width:100%;display:block;font:600 15px sans-serif;fill:#17334a;text-anchor:middle}
+#cmp .feed{display:flex;align-items:center;justify-content:center;gap:10px;margin:13px 0;flex-wrap:wrap}#cmp .feed b{background:#e6eff4;padding:6px 12px;border-radius:6px}#cmp .foot{margin:10px 0;font-size:13px}#cmp .result{border-left:3px solid #178575;padding:5px 10px;font-size:14px}#cmp small{display:block;margin-top:10px}
+@media(max-width:1050px){#plant3 .board{grid-template-columns:1fr}#plant3 aside{order:2}}@media(max-width:750px){#cmp .two{grid-template-columns:1fr}}
+`;document.head.append(specStyle);
+
+function extra(i){
+ const [where,thick,metal,pitch,grade,reason,region]=rows[i], [page,...coords]=region.split(' ').map(Number);
+ const mat=i===9?'Fiberfrax 블랭킷 · 128 kg/m³':i===12?'고밀도 내화물과 내마모 라이닝 · 제품 등급 미확인':'제품명·배합 미확인';
+ const fix=metal==='H19'?'304H 육각 헥스메탈 50×19×2':metal==='V1'?'304H V형 No.1 · Ø8, 60°, 엇갈림':metal;
+ const gap=pitch.replace(/^P/,'독립 앵커 피치 미확인 · 셀 규격과 구분');
+ const row=(a,b)=>'<div class="sx"><b>'+a+'</b><span>'+b+'</span></div>';
+ info3.innerHTML='<small>'+(pinned===i?'고정됨 · 다시 클릭해 해제<br>':'')+D[page][0]+'　/　'+where+'</small><h2>'+(i+1)+'　'+parts[i][2]+'</h2>'+row('설비 역할',parts[i][3])+row('보호 기능',parts[i][4])+row('내화재',mat)+row('두께 mm',thick)+row('고정 형상',fix)+row('피치 mm',gap)+row('예상 손상',parts[i][5])+'<div class="rec"><b>'+(i===9?'지정재 검토':'추천 후보 · 설계 검토용')+'</b><strong>'+grade+'</strong><br>'+reason+'</div>'+row('조업 영향',parts[i][6])+row('점검 위치',parts[i][7])+'<button class="refbtn">근거 도면 확대 ↘</button>'+parts[i].slice(8).map(j=>'<button class="go" title="'+D[j][1]+'">'+D[j][0]+'</button>').join('')+(i===6?'<small>¹ 중앙 단면의 철피와 라이닝 내경 차이 ÷ 2. 동일 축·균일 시공 가정.</small>':'');
+ info3.querySelectorAll('.go').forEach((b,j)=>b.onclick=()=>jump(parts[i][8+j]));
+ info3.querySelector('.refbtn').onclick=()=>{
+ jump(page);const focusRegion=()=>{if(idx!==page)return;if(busy.hidden===false){setTimeout(focusRegion,50);return}
+ const [x,y,X,Y]=coords,w=paper.clientWidth,h=paper.clientHeight;
+ fac=Math.min(w/(X-x+5),h/(Y-y+5),26);ox=w/2-fac*(X+x)/2;oy=h/2-fac*(Y+y)/2;position();sheet.classList.add('hidden');const toggle=[...document.querySelectorAll('button')].find(el=>el.textContent==='영역');if(toggle)toggle.classList.remove('on');
+ };requestAnimationFrame(focusRegion)
+ }
+}
+const tip=document.createElement('div');tip.className='specGuide';tip.innerHTML='<b>커서로 보기 · 클릭으로 고정</b>　숫자나 주황색 원을 선택하고 <strong>근거 도면 확대</strong>를 누르세요.<br>304H는 금속 고정재입니다. 헥스메탈 치수와 완성 내화물 두께, 앵커 피치는 각각 다릅니다. 원주·축 피치는 표시한 구간의 값입니다.<br><small>추천은 예상 손상에 따른 후보입니다. 승인 사양서, 열전도율·철피온도, 마모시험, 열사이클과 시공 조건 확인이 필요합니다. 재료 선정 참고 · HWI, FCCU Refractory Selection (2017).</small>';buttons3.parentElement.append(tip);
+const cmp=document.createElement('section');cmp.id='cmp';main3.after(cmp);
+cmp.innerHTML=`<div class=row><h2>FCC와 MSCC　어디서 얼마나 오래 접촉할까?</h2><button onclick="document.getElementById('plant3').scrollIntoView()">↑ 설비로</button></div>
+<div class=feed><b>원유</b>→<b>상압·감압 증류</b>→<b>감압경유 VGO 등 중질 유분</b>＋<b>설계에 따라 잔사유 혼합</b>→ 두 방식 모두 가능</div>
+<div class=two><article><h3>일반 FCC <span>통상 수 초</span></h3>
+<svg viewBox="0 0 490 190"><path d="M40 153H177V34H320" stroke="#b5c9d8" stroke-width="36" fill="none"/><path d="M40 153H177V34H320" stroke="#12658c" stroke-width="5" fill="none"/><path d="M167 86L177 68L187 86M285 24L303 34L285 44" fill="#12658c"/><path d="M92 86V146" stroke="#cb681a" stroke-width="6"/><path d="M81 133L92 152L103 133" fill="#cb681a"/><text x="88" y="73">고온 촉매</text><text x="62" y="184">원료유 →</text><text x="253" y="102">상승하며 반응</text><text x="253" y="125">긴 라이저</text>
+<path d="M320 15H382V76L351 108L320 76Z" fill="#315168"/><text x="351" y="56" fill="white">분리</text><text x="432" y="47">→ 유증기</text><text x="351" y="132">↓ 사용촉매</text></svg>
+<div class=result>상승 관로에서 분해 → 출구에서 신속 분리<br>분리가 늦어지면 추가 분해가 늘 수 있음</div></article>
+<article><h3>MSCC <span>문헌 사례 0.5초 미만</span></h3>
+<svg viewBox="0 0 490 190"><text x="181" y="20">고온 촉매</text><path d="M181 32V126" stroke="#f4c891" stroke-width="44"/><path d="M181 30V103" stroke="#c56a11" stroke-width="6"/><path d="M170 79L181 102L192 79" fill="#c56a11"/><path d="M60 117H313" stroke="#087b74" stroke-width="5"/><path d="M286 106L307 117L286 128" fill="#087b74"/><text x="86" y="99">원료 분사</text><circle cx="181" cy="117" r="26" stroke="#c56a11" fill="#ffda80" fill-opacity=".65" stroke-width="3"/><text x="180" y="172">짧은 교차 접촉</text>
+<path d="M312 69H374V131L343 154L312 131Z" fill="#126c62"/><text x="343" y="111" fill="white">분리</text><text x="430" y="98">→ 유증기</text><text x="350" y="178">↓ 사용촉매</text></svg>
+<div class=result>하강 촉매에 원료를 옆에서 분사 → 바로 분리<br>목표 유분이 더 분해되는 시간을 단축</div></article></div>
+<div class=foot><b>목표 유분</b>　가솔린·프로필렌 등　 →　 <b>과도한 추가 반응</b>　드라이가스 증가 가능　｜　코크는 촉매에 침적 → 재생기에서 연소</div>
+<div class=foot>MSCC는 잔사유 처리에서 장점이 있을 수 있습니다. 실제 수율과 코크 발생량은 원료·온도·촉매·전환율에 따라 달라집니다. 분자당 한 번만 절단된다는 뜻은 아닙니다.</div>
+<small>공정 원리 비교용 · 해당 설비의 실측 시간·원료 조성은 미확인. MSCC는 전통적인 긴 반응 라이저를 대체하며 도면의 이송용 라이저·콘은 남습니다.　출처　Honeywell UOP, FCC Related Processes / UPV 공개 리뷰, Fig. 14 MSCC</small>`;
+const compareBtn=document.createElement('button');compareBtn.textContent='FCC ↔ MSCC 비교 ↓';compareBtn.onclick=()=>cmp.scrollIntoView({block:'start'});main3.querySelector('.row').append(compareBtn);
+preview3(current3);
+
 const overviewButton=document.querySelector('#modes button:nth-child(2)');
 overviewButton.onclick=()=>{setMode(1);main3.scrollIntoView({block:'start'})};
 
@@ -183,8 +230,13 @@ const back=document.createElement('button');back.textContent='↑ 공정·손상
 const intro=document.querySelector('details p');if(intro)intro.innerHTML='<b>반응·탈거</b>　MSCC는 원료와 재생촉매가 짧게 접촉합니다. 분해 증기는 분리 계통으로 이동하고, 촉매에 남은 탄화수소는 하부에서 증기로 탈거합니다.';
 }
 
- function display(bytes,saved){
-  frame.srcdoc=new TextDecoder().decode(bytes)+'<script>('+processAtlas.toString()+')()<\/script>';
+ async function display(bytes,saved){
+  const envelope=un64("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");
+  const material=await new Blob(['ref-spec-v1',bytes]).arrayBuffer();
+  const k=await crypt.importKey('raw',await crypt.digest('SHA-256',material),'AES-GCM',false,['decrypt']);
+  const specs=await crypt.decrypt({name:'AES-GCM',iv:envelope.slice(0,12)},k,envelope.slice(12));
+  const rows=new TextDecoder().decode(specs);
+  frame.srcdoc=new TextDecoder().decode(bytes)+'<script>('+processAtlas.toString()+')('+rows+')<\/script>';
   frame.hidden=false;q('main').hidden=true;q('#clear').hidden=!saved;
   q('#state').textContent=saved?'이 브라우저에 암호화 저장됨':'저장 실패 · 현재 탭에서만 열림';
  }
@@ -196,7 +248,7 @@ const intro=document.querySelector('details p');if(intro)intro.innerHTML='<b>반
    if(!entry){loading(false);return}
    const bytes=await crypt.decrypt({name:'AES-GCM',iv:entry.iv,additionalData:label},await localKey(entry.salt),entry.cipher);
    if(!await valid(bytes))throw Error('version');
-   display(bytes,true);loading(false)
+   await display(bytes,true);loading(false)
   }catch{loading(false,'저장한 도면을 열 수 없습니다. 사이트 저장 권한을 확인하거나 원본 파일을 다시 등록하세요.')}
  }
  q('#open').onclick=()=>{dialog.showModal();restore()};
@@ -227,7 +279,7 @@ const intro=document.querySelector('details p');if(intro)intro.innerHTML='<b>반
    await database('put',{iv,salt,cipher});saved=true;
    if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   }catch{}
-  display(bytes,saved);loading(false)
+  await display(bytes,saved);loading(false)
  };
 })();
 
