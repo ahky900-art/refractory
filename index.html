@@ -22,23 +22,88 @@ document.open();document.write(html);document.close()
  main{margin:auto;width:min(480px,94%);padding:28px;border-radius:16px;background:#fff}p{margin-bottom:26px}small{display:block;color:#9a460b;margin-top:18px}
  iframe{width:100%;border:0;flex:1;min-height:0}[hidden]{display:none!important}
  </style><button id="open" aria-label="도면 참조">도면 참조</button>
- <dialog aria-label="도면 참조"><header><b>도면 참조</b><button id="clear" hidden>파일 닫기</button><button id="back">대시보드 복귀 ×</button></header>
- <main><h2>3D 구조와 2D 상세도</h2><p>저장한 <strong>Section100.html</strong> 파일을 선택하세요. 도면은 이 탭에서만 열리며 서버로 전송되지 않습니다. 새로고침하면 다시 선택해야 합니다.</p>
- <button id="choose">참조 파일 열기</button><input type="file" accept=".html" hidden><small role="status"></small></main><iframe sandbox="allow-scripts" title="내화물 도면 뷰어" hidden></iframe></dialog>`;
+ <dialog aria-label="도면 참조"><header><b>도면 참조</b><span id="state" style="font-size:12px;color:#ace8dd"></span><button id="clear" hidden>저장본 삭제</button><button id="back">대시보드 복귀 ×</button></header>
+ <main><h2>내 도면 최초 등록</h2><p><strong>Section100.html</strong>을 한 번 선택하세요. 이 브라우저에 암호화해 저장하고 다음부터는 대시보드 잠금 해제 후 바로 표시합니다.</p>
+ <p style="font-size:13px">서버로 전송하지 않습니다. 다른 기기·브라우저 또는 사이트 데이터 삭제 후에는 다시 등록하세요. 시크릿 창에서는 저장이 유지되지 않습니다.</p>
+ <button id="choose">도면 등록하기</button><input type="file" accept=".html" hidden><small role="status"></small></main><iframe sandbox="allow-scripts" title="내화물 도면 뷰어" hidden></iframe></dialog>`;
  const q=s=>root.querySelector(s),dialog=q('dialog'),frame=q('iframe'),picker=q('input'),status=q('small');
- q('#open').onclick=()=>dialog.showModal();
+ const expected='036b2ead6cd9d2b971aba6bd6bca2c0f027ff756320da26026a70afef4e898e8';
+ const label=new TextEncoder().encode('refractory/section100/v1/'+expected);
+ const crypt=crypto.subtle;
+ let busy=false;
+ async function localKey(salt){
+  const base=await crypt.importKey('raw',un64(raw),'HKDF',false,['deriveKey']);
+  return crypt.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:label},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ }
+ function database(action,value){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('refractory-private-drawings',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('drawings');
+   req.onerror=()=>reject(req.error);
+   req.onblocked=()=>reject(Error('blocked'));
+   req.onsuccess=()=>{
+    const db=req.result;
+    try{
+     const tx=db.transaction('drawings',action==='get'?'readonly':'readwrite');
+     const store=tx.objectStore('drawings');
+     const op=action==='put'?store.put(value,'section100'):store[action]('section100');
+     tx.oncomplete=()=>resolve(op.result);
+     tx.onabort=()=>reject(tx.error);
+    }catch(e){reject(e)}finally{db.close()}
+   };
+  })
+ }
+ function loading(flag,message=''){
+  busy=flag;q('#choose').disabled=flag;status.textContent=message;
+ }
+ async function valid(bytes){
+  return Array.from(new Uint8Array(await crypt.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')===expected
+ }
+ function display(bytes,saved){
+  frame.srcdoc=new TextDecoder().decode(bytes);
+  frame.hidden=false;q('main').hidden=true;q('#clear').hidden=!saved;
+  q('#state').textContent=saved?'이 브라우저에 암호화 저장됨':'저장 실패 · 현재 탭에서만 열림';
+ }
+ async function restore(){
+  if(busy||!frame.hidden)return;
+  loading(true,'저장된 도면을 확인하고 있습니다.');
+  try{
+   const entry=await database('get');
+   if(!entry){loading(false);return}
+   const bytes=await crypt.decrypt({name:'AES-GCM',iv:entry.iv,additionalData:label},await localKey(entry.salt),entry.cipher);
+   if(!await valid(bytes))throw Error('version');
+   display(bytes,true);loading(false)
+  }catch{loading(false,'저장한 도면을 열 수 없습니다. 사이트 저장 권한을 확인하거나 원본 파일을 다시 등록하세요.')}
+ }
+ q('#open').onclick=()=>{dialog.showModal();restore()};
  q('#back').onclick=()=>dialog.close();
  q('#choose').onclick=()=>picker.click();
- q('#clear').onclick=()=>{frame.removeAttribute('srcdoc');frame.hidden=true;q('main').hidden=false;q('#clear').hidden=true;status.textContent=''};
+ q('#clear').onclick=async()=>{
+  if(busy||!confirm('이 브라우저에서 암호화한 도면을 삭제할까요? 다음 열람 시 다시 등록해야 합니다. 원본 파일은 유지됩니다.'))return;
+  loading(true);
+  try{
+   await database('delete');frame.hidden=true;frame.removeAttribute('srcdoc');
+   q('main').hidden=false;q('#clear').hidden=true;q('#state').textContent='';
+   loading(false,'이 브라우저에 저장된 도면을 삭제했습니다.')
+  }catch{loading(false);q('#state').textContent='삭제 실패 · 다시 시도하세요'}
+ };
  picker.onchange=async()=>{
- const file=picker.files[0];if(!file)return;picker.value='';status.textContent='참조 파일 확인 중…';
- try{
- if(file.size>32000000)throw Error();
- const bytes=await file.arrayBuffer();
- const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
- if(digest!=='036b2ead6cd9d2b971aba6bd6bca2c0f027ff756320da26026a70afef4e898e8')throw Error();
- frame.srcdoc=new TextDecoder().decode(bytes);frame.hidden=false;q('main').hidden=true;q('#clear').hidden=false;status.textContent=''
- }catch{status.textContent='파일이 일치하지 않습니다. 제공된 Section100.html을 편집하지 않은 상태로 열어 주세요.'}
+  const file=picker.files[0];if(!file||busy)return;picker.value='';
+  loading(true,'도면을 확인하고 암호화하고 있습니다.');
+  let bytes;
+  try{
+   if(file.size>32000000)throw Error();
+   bytes=await file.arrayBuffer();
+   if(!await valid(bytes))throw Error()
+  }catch{loading(false,'제공된 Section100.html 원본을 선택하세요.');return}
+  let saved=false;
+  try{
+   const iv=crypto.getRandomValues(new Uint8Array(12)),salt=crypto.getRandomValues(new Uint8Array(32));
+   const cipher=await crypt.encrypt({name:'AES-GCM',iv,additionalData:label},await localKey(salt),bytes);
+   await database('put',{iv,salt,cipher});saved=true;
+   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+  }catch{}
+  display(bytes,saved);loading(false)
  };
 })();
 
