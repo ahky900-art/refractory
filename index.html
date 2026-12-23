@@ -9,6 +9,39 @@ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64('ogLMecc2mwMsz4B9
 const html=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 try{sessionStorage.setItem(token,raw)}catch{}
 document.open();document.write(html);document.close()
+;(()=>{
+ const host=document.createElement('div');
+ host.id='drawing-reference-tab';
+ document.body.append(host);
+ const root=host.attachShadow({mode:'closed'});
+ root.innerHTML=`<style>
+ :host{display:block}*{box-sizing:border-box}button,label{font:14px "Malgun Gothic",sans-serif;cursor:pointer;background:#096b66;color:#fff;border:1px solid #70cbc5;border-radius:9px;padding:10px 15px}
+ #open{position:fixed;right:0;top:43%;z-index:2147483645;border-radius:10px 0 0 10px;box-shadow:0 2px 12px #08182938;width:41px;word-break:break-all;line-height:1.45;padding:12px 10px}
+ dialog{border:0;background:#ecf2f6;color:#173248;font:15px/1.65 "Malgun Gothic",sans-serif;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
+ dialog[open]{display:flex;flex-direction:column}header{background:#102d41;color:white;padding:7px 14px;display:flex;align-items:center;gap:10px}header b{flex:1}
+ main{margin:auto;width:min(480px,94%);padding:28px;border-radius:16px;background:#fff}p{margin-bottom:26px}small{display:block;color:#9a460b;margin-top:18px}
+ iframe{width:100%;border:0;flex:1;min-height:0}[hidden]{display:none!important}
+ </style><button id="open" aria-label="도면 참조">도면 참조</button>
+ <dialog aria-label="도면 참조"><header><b>도면 참조</b><button id="clear" hidden>파일 닫기</button><button id="back">대시보드 복귀 ×</button></header>
+ <main><h2>3D 구조와 2D 상세도</h2><p>저장한 <strong>Section100.html</strong> 파일을 선택하세요. 도면은 이 탭에서만 열리며 서버로 전송되지 않습니다. 새로고침하면 다시 선택해야 합니다.</p>
+ <button id="choose">참조 파일 열기</button><input type="file" accept=".html" hidden><small role="status"></small></main><iframe sandbox="allow-scripts" title="내화물 도면 뷰어" hidden></iframe></dialog>`;
+ const q=s=>root.querySelector(s),dialog=q('dialog'),frame=q('iframe'),picker=q('input'),status=q('small');
+ q('#open').onclick=()=>dialog.showModal();
+ q('#back').onclick=()=>dialog.close();
+ q('#choose').onclick=()=>picker.click();
+ q('#clear').onclick=()=>{frame.removeAttribute('srcdoc');frame.hidden=true;q('main').hidden=false;q('#clear').hidden=true;status.textContent=''};
+ picker.onchange=async()=>{
+ const file=picker.files[0];if(!file)return;picker.value='';status.textContent='참조 파일 확인 중…';
+ try{
+ if(file.size>32000000)throw Error();
+ const bytes=await file.arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digest!=='036b2ead6cd9d2b971aba6bd6bca2c0f027ff756320da26026a70afef4e898e8')throw Error();
+ frame.srcdoc=new TextDecoder().decode(bytes);frame.hidden=false;q('main').hidden=true;q('#clear').hidden=false;status.textContent=''
+ }catch{status.textContent='파일이 일치하지 않습니다. 제공된 Section100.html을 편집하지 않은 상태로 열어 주세요.'}
+ };
+})();
+
 }
 form.onsubmit=async e=>{e.preventDefault();form.querySelector('button').disabled=true;
 try{
