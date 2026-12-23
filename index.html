@@ -59,8 +59,73 @@ document.open();document.write(html);document.close()
  async function valid(bytes){
   return Array.from(new Uint8Array(await crypt.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')===expected
  }
+function processAtlas(){
+const parts=[
+[606,235,'원료 접촉·전이부','재생촉매와 원료의 짧은 접촉','콘·이송관 내마모층이 교차부 철판을 보호','촉매 충돌 → 교차선의 편마모·패널 들뜸','유효 단면 변화 → 접촉 편차','관통부 안장 모양 절단선과 단차',20,1],
+[680,163,'상부 분기·이송','혼합 유체를 출구로 분기','헥스메탈이 곡면의 내마모재를 셀마다 고정','방향 전환 → 곡관 바깥쪽 침식·셀 노출','출구별 저항 편차 → 편류','곡관 외측과 패널 끝단',19,1],
+[778,118,'사이클론 입구 덕트','분해 증기와 촉매를 분리기로 유도','입구 라이닝이 사각 덕트 철판을 보호','고속 입자 충돌 → 모서리 홈·종단 박리','철판 노출 → 국부 감육 가능','덕트 외측 모서리와 라이닝 끝',0,19],
+[718,295,'반응기 동체·맨웨이','반응·분리 공간을 유지','단열 라이닝이 철피 열유입을 줄이고 V앵커가 타설층을 지지','기동·정지 열팽창 차 → 개구 둘레 균열·박락','열저항 감소 → 철피 국부 고온','맨웨이 목과 동체 접점, 앵커 열 끝',16,17],
+[647,374,'스트리퍼·증기분배기','증기로 사용촉매의 잔류 탄화수소 탈거','S바와 내마모층이 분기관 표면을 보호','촉매 마찰 → 암 끝 침식·고정재 노출','분사구 간섭 → 탈거 편차·재생기 열부하 변화','제트 주변 돌출부와 암 하부',2,18],
+[482,452,'사용촉매 이송관','코크가 붙은 촉매를 연소부로 이송','관 라이닝이 마찰·열로부터 강관을 보호','고체 미끄럼과 충돌 → 경사 접속부 편마모','단차·탈락편 → 순환 저항 변화','관축 전환점과 연결부 이음',17,20],
+[236,392,'공기·촉매 분배기','연소 공기와 촉매를 여러 방향으로 분배','헥스메탈 내마모층이 암과 슬롯 가장자리를 보호','입자 제트 → 개구 모서리 침식·셀 탈락','개구별 저항 차 → 산소 분포와 연소 편차','슬롯 끝과 중앙 허브 접속부',6,10],
+[158,341,'연소기 경판·동체','촉매 표면 코크 연소로 열 공급','앵커 지지 라이닝이 고온층과 철피를 분리','열사이클·입자 충돌 → 균열과 층 탈락','국부 열유속 증가 → 철피 고온부','하부 경판과 직관 전이선',9,10],
+[242,250,'재생기 라이저·콘','가스와 촉매를 상부로 이송','내외측 헥스메탈이 양면의 내마모층 고정','단면 변화 → 콘 목과 출구 립 집중 침식','망 노출 → 국부 패널 손실 확대','콘 접선, 원통 폐합부, 상단 개구',13,12,11],
+[320,262,'팽창 보상부','구조물 사이 상대 열변위 수용','직물과 금속망이 유연한 경계를 유지하는 별도 부품','반복 변위·마찰 → 직물 찢김과 겹침부 이탈','틈 발생 → 입자 침투·인접 단부 마모','겹침선과 누름 바 가장자리',5],
+[133,178,'재생기 돔·동체','재생촉매와 배가스의 분리 공간 제공','곡면의 앵커가 단열층을 지지해 철피 열부하 완화','열편차·국부 과열 → 균열·앵커 열화 가능','층 탈락 → 철피 온도 불균일','행거·노즐 둘레와 앵커 피치 전환부',21,7,8],
+[232,108,'사이클론·플리넘','촉매를 분리한 뒤 배가스를 모아 배출','접속관 내마모층이 잔류 미분 충돌로부터 금속 보호','회전류·잔류 미분 → 입구와 접속부 침식','사이클론 손상 시 하류 촉매 동반량 증가 가능','입구 외측·접속관 및 플리넘 단부',4,3,21],
+[63,402,'오리피스 챔버','하향 가스의 압력 강하를 여러 단에 분산','그리드 인접 메시와 S바가 내마모재 지지','고속 분출 → 그리드 하류 홈 마모·단부 탈락','유효 개구 변화 → 단별 차압 재분배','그리드 하류와 출구 콘',15,14]
+];
+const box=document.createElement('section');box.id='atlas';
+const colors=['#be510d','#7350a2','#007e84','#44659a'];
+const paths=['M320 197H552L596 237','M646 412V452H236V418','M881 238H666V207M655 191V141H817V74H897','M119 421H193V392M234 314V290M233 221V151M230 87V54H41M871 374H688'];
+box.innerHTML=`<style>
+#atlas{margin:12px 2%;color:#15374b}#atlas .layout{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(288px,1fr);gap:12px;margin-top:10px}#atlas svg{display:block;width:100%;background:#fff;border-radius:12px;font:600 15px sans-serif}#atlas svg text{fill:#15374b;text-anchor:middle}#atlas .pin{cursor:pointer;outline:none}#atlas .pin circle{fill:#15374b;stroke:#fff;stroke-width:2}#atlas .pin text{fill:white;font:bold 14px sans-serif}#atlas .pin.selected circle,#atlas .pin:focus circle{fill:#c84419;stroke:#ffc898;stroke-width:5}#atlas aside{padding:15px;background:white;border-radius:12px}#atlas h2{font-size:19px;margin:0 0 10px}#atlas aside p{padding:6px 0;border-top:1px solid #dae6ed;font-size:13px}#atlas aside b{display:block;font-size:12px;color:#067a75}#atlas .keys{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}#atlas button{padding:5px 8px}#atlas .active{background:#14394c;color:white}#atlas .risk b{color:#b34517}#atlas .chart{align-self:start}#atlas .row{gap:5px}#atlas .go{background:#086a68;color:white;margin:3px}#atlas .dots{stroke-dasharray:8 5}#atlas .faint{opacity:.1}#atlas .warning{color:#99511f}#atlas .caption{font-size:12px;margin-top:8px}#atlas .route{transition:opacity .15s}#atlas .scrollmap{overflow:auto}#atlas .scrollmap svg{min-width:650px}@media(max-width:960px){#atlas .layout{grid-template-columns:1fr}}
+</style>
+<div class=row><h1>촉매 순환과 내화물 손상 위치</h1><button id=toSheet>기존 3D · 2D 보기 ↓</button></div>
+<div class=layout><div class=chart><div class=scrollmap>
+<svg viewBox="0 0 920 492" aria-label="재생기와 반응기 사이의 촉매 순환 개념도">
+<defs>${colors.map((c,i)=>'<marker id="tip'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+c+'"/></marker>').join('')}</defs>
+<text x="262" y="26" style="font-size:19px">재생기 · 연소기</text><text x="648" y="26" style="font-size:19px">반응기 · 탈거부</text>
+<g stroke="#28485a" stroke-width="5" fill="#f8ebd9"><path d="M127 145Q127 75 233 75T339 145V236L309 301V385Q309 425 235 425T159 385V301L127 236Z"/>
+<path fill="#def1ed" d="M552 134Q552 74 646 74T740 134V286L706 343V391Q706 417 646 417T586 391V343L552 286Z"/></g>
+<g stroke="#db9866" stroke-width="8" fill="none"><path d="M134 145Q134 82 233 82T332 145V235L302 300V385Q302 418 235 418T166 385V300L134 235Z"/><path d="M559 134Q559 81 646 81T733 134V285L699 342V390Q699 410 646 410T593 390V342L559 285Z"/></g>
+<g fill="#bfd2df" stroke="#466375" stroke-width="3"><path d="M167 124H299L282 99H184Z"/><path d="M155 126H192V157L174 188L155 157ZM270 126H307V157L288 188L270 157ZM797 137H842V184L820 218L797 184Z"/><path d="M211 174H255V256L286 305H180L211 256Z"/><path d="M627 123H684V216L705 263H593L627 216Z"/></g>
+<path d="M174 188V217H156M288 188V217H307M820 218V269H739" fill="none" stroke="#7350a2" stroke-width="4" stroke-dasharray="6 4"/>
+<g stroke="#466375" stroke-width="8"><path d="M180 391H286M210 381V402M257 381V402M604 374H685M614 366V383M638 366V383M667 366V383"/></g>
+<g fill="#c27f48"><path d="M563 254H729L701 325H591Z" opacity=".25"/><path d="M168 322H301V382H168Z" opacity=".23"/></g>
+${paths.map((path,i)=>path.split("M").slice(1).map(p=>'<path class="route r'+i+'" d="M'+p+'" stroke="'+colors[i]+'" stroke-width="6" fill="none" marker-end="url(#tip'+i+')"/>').join('')).join('')}
+<g style="font-size:15px"><text x="102" y="42">배가스 배출</text><text x="440" y="183" style="fill:#b84f10">고온 재생촉매 →</text><text x="367" y="478" style="fill:#7350a2">← 사용촉매 · 코크 부착</text>
+<text x="843" y="59">분해 증기 → 분류</text><text x="850" y="229">원료유</text><text x="819" y="361">탈거 증기</text><text x="141" y="446">공기</text>
+<text x="646" y="293">촉매 하강 ↓</text><text x="644" y="345">탄화수소 탈거</text><text x="235" y="354">코크 연소</text><text x="432" y="119">촉매가 열을 운반</text><text x="430" y="334">촉매에 코크 축적</text>
+<text x="424" y="262" style="font-size:13px">개념 연결 · 실제 배관 미확인</text></g>
+<rect x="10" y="264" width="104" height="161" rx="10" fill="#f3f6fa" stroke="#8c9eac" stroke-dasharray="4 3"/><text x="62" y="286" style="font-size:13px">별도 감압부</text><rect x="43" y="300" width="39" height="83" rx="13" stroke="#48667e" fill="#d5e0e6"/>${Array.from({length:6},(_,i)=>'<path stroke="#506f8a" stroke-width="3" d="M44 '+(312+i*11)+'h37"/>').join('')}<text x="62" y="350">↓</text>
+${parts.map(([x,y,n],i)=>'<g class="pin" tabindex="0" role="button" aria-label="'+n+'" transform="translate('+x+' '+y+')"><circle r="16"/><text y="5">'+(i+1)+'</text></g>').join('')}
+</svg></div>
+<div class=keys id=filters>${['전체 흐름','재생촉매','사용촉매','원료·제품','공기·증기·배가스'].map((v,i)=>'<button style="border-bottom:3px solid '+(colors[i-1]||'#183548')+'">'+v+'</button>').join('')}</div>
+<div class=keys id=names>${parts.map((p,i)=>'<button>'+(i+1)+' '+p[2]+'</button>').join('')}</div></div><aside></aside></div>
+<div class=caption>번호에 마우스를 올려 확인하고 클릭하면 선택이 고정됩니다. 주황색 벽 띠는 내화물의 개념 위치입니다. 점선은 분리된 촉매의 회수 개념입니다. 번호는 위험도 순위가 아닙니다.</div>
+<div class="caption warning">MSCC의 짧은 원료 접촉 구간을 개념적으로 표시했습니다. 도면의 라이저 명칭만으로 반응 길이를 확정할 수 없습니다. 내화재 상품명·배합 및 실제 손상 여부는 미확인입니다.</div>
+<small>공정 원리 참고　Honeywell UOP · FCC Related Processes　/　Oil & Gas Journal · FCC catalyst properties can affect cyclone erosion</small>`;
+const nav1=document.querySelector('nav');nav1.before(box);
+const pins=[...box.querySelectorAll('.pin')],names=[...box.querySelectorAll('#names button')],aside=box.querySelector('aside');
+let saved=2;
+function jump(j){if(j!==undefined)go(j);nav1.scrollIntoView({block:'start'})}
+function select(i){
+ const [x,y,n,a,b,c,d,e,...ids]=parts[i];
+ pins.forEach((p,k)=>{p.classList.toggle('selected',i===k);names[k].classList.toggle('active',k===i)});
+ aside.innerHTML='<small>ZONE '+String(i+1).padStart(2,'0')+'　/　'+D[ids[0]][1]+'</small><h2>'+n+'</h2>'+[a,b,c,d,e].map((v,j)=>'<p class="'+(j===2?'risk':'')+'"><b>'+['설비 역할','내화물·고정부 역할','취약 손상 · 예상','조업 영향 · 가능성','점검 위치'][j]+'</b>'+v+'</p>').join('')+'<b>관련 3D · 2D 열기</b><div>'+ids.map(j=>'<button class="go" title="'+D[j][1]+'">'+D[j][0]+' ↘</button>').join('')+'</div>';
+ aside.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>jump(ids[j]))
+}
+pins.forEach((p,i)=>[p,names[i]].forEach(el=>{el.onmouseenter=()=>select(i);el.onmouseleave=()=>select(saved);el.onclick=()=>select(saved=i);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(saved=i)}}}));
+const fs=box.querySelectorAll('#filters button');
+fs.forEach((f,i)=>f.onclick=()=>{fs.forEach(b=>b.classList.toggle('active',b===f));box.querySelectorAll('.route').forEach((p,j)=>p.classList.toggle('faint',i>0&&!p.classList.contains('r'+(i-1))));select(saved=[2,0,5,2,6][i])});fs[0].click();
+box.querySelector('#toSheet').onclick=()=>jump();
+const back=document.createElement('button');back.textContent='↑ 공정·손상 지도';back.onclick=()=>{window.scrollTo(0,0)};nav1.prepend(back);
+const intro=document.querySelector('details p');if(intro)intro.innerHTML='<b>반응·탈거</b>　MSCC는 원료와 재생촉매가 짧게 접촉합니다. 분해 증기는 분리 계통으로 이동하고, 촉매에 남은 탄화수소는 하부에서 증기로 탈거합니다.';
+}
+
  function display(bytes,saved){
-  frame.srcdoc=new TextDecoder().decode(bytes);
+  frame.srcdoc=new TextDecoder().decode(bytes)+'<script>('+processAtlas.toString()+')()<\/script>';
   frame.hidden=false;q('main').hidden=true;q('#clear').hidden=!saved;
   q('#state').textContent=saved?'이 브라우저에 암호화 저장됨':'저장 실패 · 현재 탭에서만 열림';
  }
