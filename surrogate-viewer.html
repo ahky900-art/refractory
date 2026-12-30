@@ -1,0 +1,125 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수관벽 · FEM → GP → GA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#163045;font:16px/1.72 system-ui,sans-serif;word-break:keep-all}main,header div{width:min(1140px,94%);margin:auto}header{background:#102d40;color:white;padding:24px 0 32px}a{color:#006969;font-weight:700;text-underline-offset:4px}header a,header small{color:#83e1ce}h1,h2,h3{line-height:1.38;margin:12px 0}h1{font-size:clamp(25px,4vw,40px)}h2{font-size:24px}h3{font-size:19px}p{margin:8px 0 14px}article,section{padding:clamp(15px,2vw,28px);background:white;border:1px solid #d6e2ea;border-radius:16px;margin:16px 0}button,select,.nav a{font:inherit;font-size:14px;font-weight:700;border:1px solid #c6d6df;background:white;color:#17394e;padding:9px 13px;border-radius:9px;cursor:pointer;text-decoration:none}button.on,button:hover,.nav a:hover{background:#096f69;color:white}button:disabled{opacity:.45}nav,.nav,.row{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0;align-items:center}.nav{position:sticky;top:0;background:#eff3f6;padding:7px 0;z-index:2}.nav a{flex:auto;text-align:center}small,b,summary{color:#00736b;font-weight:750}summary{cursor:pointer}aside,.box{padding:16px;background:#edf7f5;border-radius:12px;margin:10px 0}aside{border-left:4px solid #119686}.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:18px}.plot{background:#102b40;color:#def0f7;border-radius:12px;padding:12px;min-width:0}canvas{width:100%;height:385px;display:block;touch-action:none;cursor:grab}.caption{font-size:13px;text-align:center}.plot b{color:#ffd477}label{display:block;margin:10px 0}input{width:100%;accent-color:#00776e}strong{color:#b34f20}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{padding:9px;border-bottom:1px solid #dbe6ed;text-align:left}th{background:#eff4f8}details{margin:12px 0;padding:12px;border:1px solid #d6e2ea;border-radius:10px}article,section{scroll-margin-top:88px}.ref{overflow-wrap:anywhere;font-size:14px}#tabs button{flex:1}#read h3,#method h3{margin-top:24px}#read h3:before,#method h3:before{content:"";display:inline-block;background:#0a988b;width:5px;height:16px;margin-right:9px} @media(max-width:760px){.grid{display:block}canvas{height:300px}.nav a,#tabs button{font-size:13px;padding:8px 5px}#tabs button{flex:1 0 28%}.nav{position:static}section,article{scroll-margin-top:6px}body{font-size:15px}}
+</style>
+<style>.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.stats div{padding:14px;background:#eaf5f3;border-radius:10px}.stats b{display:block;font-size:23px}select{max-width:100%}td:nth-child(n+2){font-variant-numeric:tabular-nums}tr.hit{background:#dbf6ed}#history{width:100%;height:auto}input[type=range]{display:block}summary{padding:5px}.nav a{font-size:13px}a{overflow-wrap:anywhere}</style>
+<header><div><a href="./incinerator-geoje.html">← 소각로 열해석</a>　 <a href="https://ahky900-art.github.io/game-theory-learning-lab/refractory/furnace.html">논문 06–09 ↗</a>
+<h1>열해석 300건으로 보수 주기를 찾을 수 있을까?</h1>
+용융로 측벽 · 2D 정상상태 · <small id="src"></small><br>가상 조업·마모·비용 조건의 연구 실험입니다. 실제 정비 기준으로 사용할 수 없습니다.</div></header>
+<main id="load"><article><small>LOCAL DATA　/　소각로 모델</small><h2>해석 결과 불러오기</h2><p>비공개 파일 <b>FEM_GP_405.json</b>을 선택하면 이 브라우저에서 예측면과 GA 검산을 실행합니다. 데이터는 서버에 전송하지 않습니다. 새로고침하면 다시 선택해야 합니다.</p><input id="file" type="file" accept=".json"><p role="status" id="msg"></p></article></main><main id="app" hidden><div class="nav"><a href="#sim">① 조건별 해석</a><a href="#check">② 크리깅 시험</a><a href="#ga">③ GA 탐색</a><a href="#proof">④ 원해석 검산</a></div>
+<section id="sim"><small>01　 /　DATA　·　405 CONDITIONS</small><h2>먼저 답을 숨길 조건부터 정합니다</h2>
+<div class="stats"><div><b>300건</b>크리깅 학습</div><div><b>75건</b>미학습 깊이 시험</div><div><b>30건</b>정책 전용 검산</div></div>
+<p>마모 깊이 0~140 mm를 10 mm씩 바꾸고, 가스온도 5수준과 열전달계수 5수준을 조합해 375건을 계산했습니다. 이 중 깊이 30·80·130 mm의 모든 조합은 학습에서 뺐습니다. 별도의 두 운전점에서 15개 깊이를 다시 계산한 30건은 GA 선택이 끝난 뒤에만 사용합니다.</p>
+<div class="grid"><div class="plot"><b id="axis"></b><canvas id="view" aria-label="가스온도와 마모 깊이에 따른 3차원 예측면"></canvas><div class="caption" id="legend"></div></div>
+<div><h3>계산점과 예측면 비교</h3>
+<select id="out" aria-label="출력"><option value="0">중앙 수관 외면 최고온도 °C</option><option value="1">벽체 유입 열량 kW/m</option></select>
+<label>고온측 h　<b id="hv"></b> W/(m²·K)<input id="h" type="range" min="15" max="55" step="10" value="35"></label>
+<label>가스온도　<b id="tv"></b> °C<input id="t" type="range" min="800" max="1200" step="100" value="1000"></label>
+<label>마모 깊이　<b id="dv"></b> mm<input id="d" type="range" min="0" max="140" step="10" value="80"></label><div class="box" id="pair"></div><button id="zero">시점 복원</button></div></div>
+<details><summary>해석 가정과 재현성</summary><p>기존 MAPDL 입력 모델의 4절점 요소망에서 내화물과 수관의 열전도를 풉니다. 가스·냉각수 경계는 대류, 상하단과 배면은 단열입니다. 마모 단차에도 대류를 적용합니다. 물 180°C, 물측 h 1,000 W/(m²·K), 일정 물성을 가정합니다. 각 깊이와 h에서 같은 강성행렬에 여러 온도 하중을 적용합니다. 복사·열응력·화학반응·성산 설비는 이번 계산 범위에서 제외했습니다.</p><p id="bal"></p></details></section>
+<section id="check"><small>02　 /　KRIGING　·　BLIND TEST</small><h2>처음 보는 깊이에서도 맞았을까?</h2>
+<p>입력은 마모 깊이, 가스온도, 고온측 h입니다. 두 출력에 각각 가우시안 커널 GP를 적용했습니다. 학습 깊이만 4개 묶음으로 나눠 18개 길이척도 조합의 교차검증 오차를 비교했습니다. 아래 수치는 별도 보관한 원해석과의 차이입니다.</p>
+<div id="errors" class="scroll"></div><aside>수관 온도 차이가 작아도 현장 정확도가 보장되지는 않습니다. 같은 형상과 물성 안에서의 보간 성능입니다. 두 조업조건을 동시에 바꾼 30건의 오차도 따로 확인하세요.</aside>
+<div class="row"><select id="subset" aria-label="표본 구분"><option value="test">시험 75건</option><option value="train">학습 300건</option><option value="audit">검산 30건</option></select><button id="download">405건 예측 CSV 저장</button></div>
+<details open><summary>온도 절대오차가 큰 순서 · 모든 행 보기</summary><div class="scroll" style="max-height:290px" id="samples"></div></details></section>
+<section id="ga"><small>03　 /　GENETIC ALGORITHM</small><h2>보수 후 얼마나 복구하고, 몇 개월 뒤 다시 멈출까?</h2>
+<p>GA가 바꾸는 유전자는 <b>보수 직후에도 남는 마모 깊이 d₀</b>와 <b>다음 보수까지 개월 수 m</b>입니다. d₀가 작을수록 복구를 많이 해서 계획비가 커집니다. 0~40 mm의 다섯 단계와 2~14개월의 일곱 단계를 조합합니다.</p>
+<div class="grid"><div><label>가혹 조건 비중　<b id="wp"></b><input type="range" id="weight" min="0" max="100" value="30" step="5"></label><label>195°C 초과 벌점 계수　<b id="pp"></b><input type="range" id="price" min="1" max="10" value="4"></label>
+<label>두 조건 공통 가상 상한　<b id="cp"></b> °C<input type="range" id="cap" min="194" max="201" value="200"></label></div>
+<div><label>GA 난수 시드　<b id="sp"></b><input type="range" id="seed" min="1" max="42" value="42"></label><button id="reset">기본값 복원</button><p>일반 950°C · h 30 · 월 5 mm<br>가혹 1,150°C · h 40 · 월 10 mm</p></div></div>
+<div id="winner" class="stats"></div><h3>세대별 최저 예측점수 ↓</h3><svg id="history" viewBox="0 0 650 145"></svg>
+<label>세대별 후보 살펴보기　<b id="gtext"></b><input id="gen" type="range" min="0" max="20" value="20"></label><div id="trace" class="box"></div>
+<details><summary>계산식과 탐색 규칙</summary><p>주기 말 마모 L = d₀ + 월 마모율 × m. L이 140 mm를 넘거나 어느 조건에서든 수관 최고온도가 상한을 넘으면 탈락합니다. 가중치 0인 조건에도 상한을 적용합니다. 화학침식 실측이 없어 염기도 효과를 월 마모율에 포함한 가정으로 둡니다.</p>
+<p>계획비 B = 3 + 0.1 × (40 − d₀). 초과 벌점 A = Σ pₛ × 계수 × max(0, Sₛ − 195)². 연간 점수 = 12/m × (B + A). 두 항은 가상 비용 단위입니다. 동일한 보수로 매번 같은 상태를 복원한다고 가정합니다. 실제 계약금액이나 고장확률을 추정하지 않습니다.</p>
+<p>가능한 개체 10개로 시작해 상위 2개 유지, 상위 4개 중 부모 선택, 두 유전자 교차, 유전자별 25% 무작위 재선택을 20세대 반복합니다. 불가능한 자손은 가능 후보로 다시 뽑습니다. 이 작은 실험은 전수 검산을 위해 GP로 35개 조건을 미리 평가합니다.</p></details></section>
+<section id="proof"><small>04　 /　VERIFICATION</small><h2>GA가 찾은 답과 원해석의 최저점을 비교합니다</h2><div id="auditbox"></div><div id="robust" class="box"></div>
+<details open><summary>35개 조합 비교 · 원해석 점수순</summary><div class="scroll" style="max-height:330px" id="ranking"></div></details>
+<p>후보 35개는 전수 비교가 간단하고 확실합니다. 다수 구역의 재질·공사 시기·인력 배치까지 조합이 커질 때 GA 활용 가치가 커집니다.</p>
+<a href="https://doi.org/10.1002/cpe.70382">래들 논문 ↗</a>　학습·시험 분리 원리를 적용했고, GA-BPNN 대신 GP로 예측하고 단일 목적 GA로 정책을 찾았습니다. <a href="https://doi.org/10.2516/ogst/2021036">크리깅·차분진화 논문 ↗</a></section></main>
+<script>
+document.getElementById('file').onchange=async function(){
+try{
+const file=this.files[0];if(!file||file.size>2000000)throw Error()
+const data=JSON.parse(await file.text())
+const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite)
+if(!['Python FEM','ANSYS MAPDL'].includes(data.source)||data.rows.length!==405||!data.rows.every(a=>Array.isArray(a)&&['train','test','audit'].includes(a[0])&&vec(a.slice(1),8))||data.models.length!==2||!data.models.every(m=>vec(m.w,300)&&vec(m.ls,3)&&Math.min(...m.ls)>0&&Number.isFinite(m.bias))||data.metrics.length!==4||!data.metrics.every(v=>vec(v,4)))throw Error()
+document.getElementById('app').hidden=false
+startStudy(data)
+document.getElementById('load').hidden=true
+}catch(e){document.getElementById('app').hidden=true;document.getElementById('msg').textContent='파일 형식 또는 계산 조건을 확인해 주세요.'}}
+function startStudy(data){
+const train=data.rows.filter(r=>r[0]=='train'),test=data.rows.filter(r=>r[0]=='test'),audit=data.rows.filter(r=>r[0]=='audit')
+function gp(x,k=0){let m=data.models[k],v=m.bias;for(let i=0;i<train.length;i++){let a=train[i],u=(a[1]-x[0])/m.ls[0],b=(a[2]-x[1])/m.ls[1],c=(a[3]-x[2])/m.ls[2];v+=m.w[i]*Math.exp(-.5*(u*u+b*b+c*c))}return v}
+function optimize(w=.3,P=4,cap=200,seed=42){
+let policy=(d,m,exact)=>{
+ let rows=[[950,30,5,1-w],[1150,40,10,w]].map(([T,h,r,p])=>{let loss=d+r*m,S=loss>140?Infinity:exact?audit.find(a=>a[1]==loss&&a[2]==T)[4]:gp([loss,T,h]);return {loss,S,p,T,h}})
+ let ok=rows.every(x=>x.S<=cap),base=3+.1*(40-d),pen=sum(rows.map(x=>x.p*P*Math.max(0,x.S-195)**2)),cost=ok?12/m*(base+pen):Infinity
+ return {d,m,cost,base,pen,rows,ok}}
+let all=[];for(let d=0;d<=40;d+=10)for(let m=2;m<=14;m+=2)all.push(policy(d,m,false))
+let allowed=all.filter(a=>a.ok),sort=(a,b)=>a.cost-b.cost,rand=()=>((seed=seed*16807%2147483647)/2147483647),pick=a=>a[Math.floor(rand()*a.length)]
+let pop=Array.from({length:10},()=>pick(allowed)).sort(sort),hist=[pop[0]]
+for(let g=1;g<=20;g++){let next=pop.slice(0,2),parents=pop.slice(0,4)
+ while(next.length<10){let d=rand()<.25?pick(allowed).d:pick(parents).d,m=rand()<.25?pick(allowed).m:pick(parents).m
+ let v=allowed.find(a=>a.d==d&&a.m==m);next.push(v||pick(allowed))}
+ pop=next.sort(sort);hist.push(pop[0])}
+let ga=hist[20],chosen=policy(ga.d,ga.m,true),truth=all.map(a=>policy(a.d,a.m,true)).sort(sort),opt=truth[0]
+return {ga,chosen,opt,truth,hist,allowed:allowed.sort(sort),all}}
+function sum(arr){return arr.reduce((x,y)=>x+y,0)}
+const $=id=>document.getElementById(id),num=id=>+$(id).value,fmt=(n,k=3)=>Number.isFinite(n)?n.toFixed(k):'제외',nameOf=q=>q.d+' mm · '+q.m+'개월',table=(h,r)=>'<table><tr><th>'+h.join('</th><th>')+'</th></tr>'+r.map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')+'</table>',card=(h,v)=>'<div><b>'+v+'</b>'+h+'</div>'
+$('src').textContent=data.source+ (data.source==='Python FEM'?' · MAPDL 미실행':'')
+$('bal').textContent='최대 열수지 상대오차 '+Math.max(...data.rows.map(r=>r[6])).toExponential(3)
+$('errors').innerHTML=table(['출력','표본','MAE','RMSE','최대 절대오차','R²'],data.metrics.map((a,i)=>[i<2?'수관 °C':'열량 kW/m',i%2?'검산 30':'시험 75',...a.map((v,j)=>fmt(v,j==3?8:6))]))
+function samples(){$('samples').innerHTML=table(['마모 mm','가스 °C','h','원해석 °C','GP °C','절대오차 °C','열량 kW/m','GP kW/m'],data.rows.filter(a=>a[0]==$('subset').value).sort((a,b)=>Math.abs(b[4]-b[7])-Math.abs(a[4]-a[7])).map(a=>[...a.slice(1,4),...[a[4],a[7],Math.abs(a[4]-a[7]),a[5],a[8]].map(x=>fmt(x,5))]))}
+$('subset').onchange=samples;samples()
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['role,loss_mm,T_C,h,tube_C,kW_per_m,balance,GP_C,GP_kW_per_m\n'+data.rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='FEM_GP_405.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+let angle=-.48,tilt=.67,mesh=[],marks=[],lo,hi,step=1,res
+const cv=$('view'),ctx=cv.getContext('2d')
+function draw(){
+let W=cv.clientWidth,H=cv.clientHeight,L=Math.min(W*.56,H*.69),c=Math.cos(angle),s=Math.sin(angle),t=Math.sin(tilt),h=Math.cos(tilt)
+cv.width=W*2;cv.height=H*2;ctx.scale(2,2)
+function proj([x,y,z]){x-=.5;y-=.5;let u=c*x-s*y,v=s*x+c*y;return [W/2+u*L,H*.51+L*(v*t-((z-lo)/(hi-lo)-.5)*.67*h),v]}
+function poly(p,fill,line){ctx.beginPath();p.forEach(([x,y])=>ctx.lineTo(x,y));if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=line;ctx.stroke()}
+function txt(p,str){let [x,y]=proj(p);ctx.fillStyle='#e2f3fd';ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillText(str,Math.min(W-29,Math.max(29,x)),Math.min(H-4,Math.max(13,y)))}
+for(let i=0;i<=10;i++){let u=i/10;for(let p of [[[u,0,lo],[u,1,lo]],[[0,u,lo],[1,u,lo]]])poly(p.map(proj),null,'#31516a')}
+let faces=[]
+if(step)for(let i=0;i<30;i++)for(let j=0;j<30;j++){let p=[mesh[i][j],mesh[i+1][j],mesh[i+1][j+1],mesh[i][j+1]].filter(a=>isFinite(a[2]));if(p.length<3)continue
+let v=(sum(p.map(a=>a[2]))/p.length-lo)/(hi-lo),q=p.map(proj);faces.push([q,sum(q.map(a=>a[2]))/p.length,v])}
+faces.sort((a,b)=>a[1]-b[1]).forEach(([q,_,v])=>poly(q,'hsl('+(218-172*v)+',78%,'+(36+24*v)+'%)','#12324a44'))
+for(let p of marks){let [x,y]=proj(p);if(!step)poly([proj([p[0],p[1],lo]),[x,y]],null,'#76ddcd');ctx.beginPath();ctx.arc(x,y,p[3]?7:4,0,7);ctx.fillStyle=p[3]===2?'#101525':p[3]?'#ff6628':'white';ctx.fill();ctx.strokeStyle=p[3]?'white':'#16283b';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1}
+txt([.5,1.14,lo],step<4?'X 가스 °C':'X 두께 mm');txt([1.16,.5,lo],'Y 마모 mm')
+}
+let drag;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.011;tilt=Math.max(.15,Math.min(1.35,tilt+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];draw()}
+cv.onlostpointercapture=()=>drag=null;onresize=draw
+function surface(){
+let h=num('h'),t=num('t'),d=num('d'),k=num('out'),unit=k?' kW/m':' °C',p=data.rows.find(r=>r[1]==d&&r[2]==t&&r[3]==h)
+$('axis').textContent='Z　'+$('out').selectedOptions[0].textContent
+$('dv').textContent=d;$('tv').textContent=t;$('hv').textContent=h
+$('pair').innerHTML='<b>'+(p[0]=='train'?'학습에 사용':'숨겨 둔 시험점')+'</b><br>원해석 '+fmt(p[4+k],5)+unit+'<br>GP '+fmt(gp([d,t,h],k),5)+unit+'<br>절대오차 '+fmt(Math.abs(p[4+k]-p[7+k]),6)+unit
+mesh=Array.from({length:31},(_,i)=>Array.from({length:31},(_,j)=>[i/30,j/30,gp([140*j/30,800+400*i/30,h],k)]))
+let z=mesh.flat().map(a=>a[2]);lo=Math.min(...z);hi=Math.max(...z)
+marks=data.rows.filter(r=>r[3]==h).map(r=>[(r[2]-800)/400,r[1]/140,r[4+k],r[0]=='test'?1:0]);marks.push([(t-800)/400,d/140,p[4+k],2])
+$('legend').textContent='흰색 학습 · 주황 시험 · 검정 선택　|　드래그 회전　|　'+fmt(lo,1)+' ~ '+fmt(hi,1)+unit
+draw()}
+$('zero').onclick=()=>{angle=-.48;tilt=.67;draw()}
+for(let id of ['h','t','d','out'])$(id).oninput=surface
+function generation(){
+let g=num('gen'),a=res.hist[g],y=res.hist.map(q=>q.cost),top=Math.max(...y),bottom=Math.min(...y),fy=v=>98-68*(v-bottom)/(top-bottom||1)
+$('history').innerHTML='<path fill="none" stroke="#00766c" stroke-width="3" d="'+y.map((v,i)=>(i?'L':'M')+(65+27*i)+' '+fy(v)).join(' ')+'"/><circle r="6" fill="#d55b28" cx="'+(65+27*g)+'" cy="'+fy(a.cost)+'"/><text x="4" y="32">'+fmt(top,2)+'</text><text x="4" y="103">'+fmt(bottom,2)+'</text>'+[0,5,10,15,20].map(i=>'<text x="'+(61+27*i)+'" y="131">'+i+'세대</text>').join('')
+$('gtext').textContent=g+' / 20'
+$('trace').innerHTML='<b>'+g+'세대　'+nameOf(a)+'</b><br>'+a.rows.map(q=>q.T+'°C → 마모 '+q.loss+' mm → 수관 '+fmt(q.S)+'°C').join('<br>')+'<br>12/'+a.m+' × (계획비 '+fmt(a.base)+' + 벌점 '+fmt(a.pen)+') = '+fmt(a.cost)+' 점/년'}
+function update(){
+let w=num('weight')/100,p=num('price'),cap=num('cap'),seed=num('seed')
+$('wp').textContent=Math.round(w*100)+'%';$('pp').textContent=p;$('cp').textContent=cap;$('sp').textContent=seed
+res=optimize(w,p,cap,seed);let {ga,chosen,opt,truth,allowed,all}=res
+$('winner').innerHTML=card('GA 최종안 · 남은 마모와 간격',nameOf(ga))+card('GP 연간 예상점수',fmt(ga.cost))+card('원해석 재평가',fmt(chosen.cost))+card('원해석 최저점수',fmt(opt.cost))
+generation()
+$('auditbox').innerHTML='<div class="scroll">'+table(['검사','정책','연간 점수'],[['GA + GP',ga],['GP 전수',allowed[0]],['GA안 원해석',chosen],['원해석 전수',opt]].map(([s,a])=>[s,nameOf(a),fmt(a.cost)]))+'</div><aside>'+(chosen.ok?'선택 손실 = '+fmt(chosen.cost)+' − '+fmt(opt.cost)+' ≈ '+fmt(chosen.cost-opt.cost)+' 점/년':'GP 선택안은 원해석에서 상한을 초과했습니다. 사용하지 마세요.')+'<br>가혹 조건 수관 온도　GP '+fmt(ga.rows[1].S)+'°C → 원해석 '+fmt(chosen.rows[1].S)+'°C</aside>'
+let trials=Array.from({length:30},(_,i)=>optimize(w,p,cap,i+1))
+$('robust').textContent='시드 1~30으로 반복한 결과, 원해석 최저점수와 같은 경우는 '+trials.filter(r=>r.chosen.cost===opt.cost).length+'회입니다. 현재 화면은 시드 '+seed+'입니다. 시드에 따라 최적안을 놓칠 수 있습니다.'
+$('ranking').innerHTML=table(['남은 마모','주기','GP 점수','원해석 점수','판정'],truth.map(a=>{let b=all.find(q=>q.d==a.d&&q.m==a.m);return [a.d+' mm',a.m+'개월',fmt(b.cost),fmt(a.cost),[a===opt?'최저':'',b===ga?'GA':'',!a.ok?(a.rows[1].loss>140?'범위 초과':'상한 초과'):''].join(' ')]}))}
+$('gen').oninput=generation
+for(let id of ['weight','price','cap','seed'])$(id).oninput=()=>{$('gen').value=20;update()}
+$('reset').onclick=()=>{for(let id of ['weight','price','cap','seed','gen'])$(id).value=$(id).defaultValue;update()}
+surface();update()}
+</script></html>
